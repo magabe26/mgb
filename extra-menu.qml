@@ -16,6 +16,15 @@ Rectangle {
             cmd2: "",
             section: "content"
         },
+
+
+{
+            text: "Heri ya sikukuu ya Christmas",
+            icon: "fa::santa",
+            cmd1: "#imageDialog;https://raw.githubusercontent.com/magabe26/mgb/master/Ads/bongo-santa.jpg;#showGoogleAd;0.98;0.5;500",
+            cmd2: "",
+            section: "content"
+        },
         
         {
             text: "Tujifunze Sayansi",
@@ -24,6 +33,8 @@ Rectangle {
             cmd2: "#imageDialog;https://raw.githubusercontent.com/magabe26/mgb/master/Ads/sayansi-3.png;#showGoogleAd;0.98;0.5;500",
             section: "content"
         },
+
+
 
        {
             text: "Tujifunze sayansi na teknolojia",
