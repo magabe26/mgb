@@ -4772,7 +4772,7 @@ def beforeDisplayMenuPage(string xml) {
  
 //output = getMenuHolidayAd(output);
 
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/hadithi_matokeo_la4.gif", "#", 1, 0.4, "top");
+output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/bongo-santa.jpg", "#", 1, 0.4, "top");
 
  output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/hide-navigation-buttons-3.gif", "#", 1,0.5, "bottom");
 
