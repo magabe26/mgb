@@ -1676,9 +1676,9 @@ def getUpdatedMenu(string url, string xml, string label)
 	var output = "";
 	var linkFound = false;
 
-output = addLinkToMenuXML("|","#",output);
-output = addLinkToMenuXML("|","#",output);
-output = addLinkToMenuXML("|","#",output);
+output = addLinkToMenuXML("","#",output);
+output = addLinkToMenuXML("","#",output);
+output = addLinkToMenuXML("","#",output);
 
 
 	output = addLinkToMenuXML("|------ " +  label,"#",output);
