@@ -2702,6 +2702,28 @@ def deleteBrokenMainPages()
 }
 
 
+def deleteResultsSavedBeforeRankFix()
+{
+  var key = "RANK_FIX_2026_RESET_DONE";
+  if(!getData(key).isEmpty()){
+     return;
+  }
+
+  fetchSavedResultsData(fun[](resultsName,resultsPath){
+    if(deleteFile(resultsPath)){
+      var query = createDeleteQuery("savedNectaIndividualPages", "NAME", resultsName.replace("'","''",true));
+      excuteBooleanDBQuery(query, fun[resultsName](success) {
+        if(success){
+          deleteNectaRankingAndPerformance(resultsName);
+          deleteGenderPerformanceData(resultsName);
+        }
+      });
+    }
+  });
+
+  saveOrUpdateData(key,"1");
+}
+
 def onInitConfigs(){
 
 initAutoMenuUpdate();
@@ -2712,6 +2734,8 @@ setupExtraMenu();
 /*
 downloadComputedMainPages("https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/computed/FTNA/FTNA.txt");
 */
+
+deleteResultsSavedBeforeRankFix();
 
 doDataReset();
 
