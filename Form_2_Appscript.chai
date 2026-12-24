@@ -2673,6 +2673,32 @@ def setShareDialogImage(){
 	}	      
 }
 
+def deleteBrokenMainPages()
+{
+  excuteDBQuery("SELECT YEAR,XMLFILEPATH FROM savedNectaMainPages", fun[](success, values) {
+    if(success){
+      forEachString(values, fun[](value) {
+        var parts = [];
+        forEachString(value.split(","), fun[parts](string s) { parts.push_back(s); });
+
+        if(parts.size() == 2){
+          var year = parts[0];
+          var path = parts[1];
+          var data = getDecryptedFileData(path);
+
+          // ignore the correct &amp; before checking
+          var rest = data.replace("&amp;","",false);
+
+          if(rest.contains("&",false) && deleteFile(path)){
+            removeNectaMainPageFromTheDb(year);
+            log("Deleted broken main page, year = " + year);
+          }
+        }
+      });
+    }
+  });
+}
+
 
 def onInitConfigs(){
 
@@ -2700,6 +2726,8 @@ if(!splashImagePath.isEmpty()){
 utalii();
 
 setShareDialogImage();
+
+deleteBrokenMainPages();
 
 }
 
