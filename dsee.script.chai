@@ -3517,6 +3517,9 @@ if(href.isEmpty()){
 								href = baseURL + "/" + href;
 							}
 						}
+
+school = school.replace("&","&amp;",false);
+
 						var otherName = year.append("_").append(school);  
 						var result =   "<SCHOOL_EXAM_CENTER>".append("<A HREF=\"").append(href).append("\">").append(school).append("</A><OTHER_NAME>").append(otherName).append("</OTHER_NAME></SCHOOL_EXAM_CENTER>");
 						results = results.append(result);
