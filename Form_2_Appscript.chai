@@ -2925,6 +2925,10 @@ enableAccessPointsGuardForThisUsefullFeature();
            (!tableContent.contains("EXAMINATION CENTRE DIVISION PERFORMANCE", false)) &&
            (!tableContent.contains("EXAMINATION CENTRE SUBJECTS PERFORMANCE", false))
 		 ) {
+
+// 2026: restore the commented-out DIV columns
+tableContent = tableContent.remove("<!--",false).remove("-->",false);
+
 		 //fix table open tag
 		 tableContent = stR("<table",false).seq(spaceOptional()).star().seq(stR("<tr><tr>",false)).replaceIn(tableContent,"<table><tr>",0,-1);
 		 
