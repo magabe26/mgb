@@ -20,7 +20,7 @@ Rectangle {
 
 {
             text: "Heri ya sikukuu ya Christmas",
-            icon: "fa::santa",
+            icon: "fa::tree",
             cmd1: "#imageDialog;https://raw.githubusercontent.com/magabe26/mgb/master/Ads/bongo-santa.jpg;#showGoogleAd;0.98;0.5;500",
             cmd2: "",
             section: "content"
