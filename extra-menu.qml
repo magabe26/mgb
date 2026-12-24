@@ -4,7 +4,35 @@ import Qt.labs.settings 1.0
 
 Rectangle {
     id: root
-    color: "#004d4d"
+    color: christmasMode ? "#0b3d2e" : "#004d4d"
+
+    // ── Krismasi ─────────────────────────────────────────────────────────
+    // Mapambo yanawaka yenyewe kuanzia 1 Desemba hadi 6 Januari.
+    // Ili kuyalazimisha: weka christmasMode: true  au  false
+    readonly property date today: new Date()
+    property bool christmasMode: today.getMonth() === 11
+                                 || (today.getMonth() === 0 && today.getDate() <= 6)
+    readonly property int newYear: today.getMonth() === 11 ? today.getFullYear() + 1
+                                                           : today.getFullYear()
+    readonly property var lightColors: ["#ff3b3b", "#ffd54a", "#3ddc6f", "#4aa8ff"]
+    property int lightPhase: 0
+
+    Timer {
+        interval: 550
+        repeat: true
+        running: root.christmasMode && root.visible
+        onTriggered: root.lightPhase = (root.lightPhase + 1) % 3
+    }
+
+    function christmasTitle() {
+        var m = today.getMonth(), d = today.getDate();
+        if (m === 0)  return "Heri ya Mwaka Mpya " + newYear + "! 🎉";
+        if (d < 24)   return "Siku " + (25 - d) + " kabla ya Krismasi 🎄";
+        if (d === 24) return "Kesho ni Krismasi! 🎄";
+        if (d === 25) return "Krismasi Njema! 🎄";
+        if (d === 26) return "Heri ya Boxing Day! 🎁";
+        return "Karibu Mwaka Mpya " + newYear + "! 🎉";
+    }
 
     // ── Menu items ────────────────────────────────────────────────────────
     readonly property var extraMenu: [
@@ -386,7 +414,7 @@ Rectangle {
     // ── Layout ────────────────────────────────────────────────────────────
     Rectangle {
         id: topLine
-        color: "cyan"
+        color: root.christmasMode ? "#d4a017" : "cyan"
         width: parent.width
         height: 2
         anchors.top: parent.top
@@ -399,6 +427,97 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: 0                          // items manage their own spacing
+
+        // ── Bango la Krismasi lenye taa zinazowaka ───────────────────────
+        Item {
+            id: xmasBanner
+            width: root.width
+            height: root.christmasMode ? bannerCard.height + 38 : 0
+            visible: root.christmasMode
+
+            readonly property int swags: 4
+            readonly property real swagWidth: width / swags
+            function wireY(px) {
+                return 2 + 11 * Math.sin(Math.PI * (px % swagWidth) / swagWidth);
+            }
+
+            Canvas {
+                width: parent.width; height: 22
+                onWidthChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = "#1f8a4c";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(0, xmasBanner.wireY(0));
+                    for (var px = 4; px <= width; px += 4) {
+                        ctx.lineTo(px, xmasBanner.wireY(px));
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            Repeater {
+                model: Math.floor(xmasBanner.width / 24)
+                Item {
+                    x: index * 24 + 12
+                    y: xmasBanner.wireY(x)
+                    readonly property color bulbColor: root.lightColors[index % 4]
+                    readonly property bool lit: (index + root.lightPhase) % 3 !== 0
+
+                    Rectangle {          // mwanga unaozunguka balbu
+                        x: -9; y: -3; width: 18; height: 18; radius: 9
+                        color: parent.bulbColor
+                        opacity: parent.lit ? 0.25 : 0.0
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                    Rectangle {          // kishikio
+                        x: -2; y: 0; width: 4; height: 4; color: "#8a8a8a"
+                    }
+                    Rectangle {          // balbu
+                        x: -4; y: 3; width: 8; height: 11; radius: 4
+                        color: parent.bulbColor
+                        opacity: parent.lit ? 1.0 : 0.4
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                }
+            }
+
+            Rectangle {
+                id: bannerCard
+                x: 8; y: 30
+                width: parent.width - 16
+                height: bannerCol.height + 18
+                radius: 12
+                border.color: "#ffd54a"; border.width: 1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#c62828" }
+                    GradientStop { position: 1.0; color: "#7f1015" }
+                }
+
+                Column {
+                    id: bannerCol
+                    anchors.centerIn: parent
+                    width: parent.width - 20
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                        text: root.christmasTitle()
+                        color: "white"; font.bold: true
+                        font.pointSize: Qt.platform.os === "android" ? 15 : 12
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                        text: "Tunakutakia sikukuu njema na Mwaka Mpya " + root.newYear + " wenye mafanikio ✨"
+                        color: "#ffe9a8"
+                        font.pointSize: Qt.platform.os === "android" ? 10 : 8
+                    }
+                }
+            }
+        }
 
         Repeater {
             model: root.extraMenu
@@ -421,7 +540,8 @@ Rectangle {
                     id: menuRow
                     width: root.width
                     height: 68
-                    color: rowMA.containsPress ? "#003535" : "#004d4d"
+                    color: root.christmasMode ? (rowMA.containsPress ? "#072a1f" : "#0b3d2e")
+                                              : (rowMA.containsPress ? "#003535" : "#004d4d")
                     readonly property real iconWidth: 68
 
                     // Left accent stripe — colour by section
@@ -438,6 +558,19 @@ Rectangle {
                             return "transparent";
                         }
                         opacity: 0.85
+                        visible: !root.christmasMode
+                    }
+
+                    // Mstari wa "pipi ya fimbo" (candy cane)
+                    Column {
+                        visible: root.christmasMode
+                        Repeater {
+                            model: 8
+                            Rectangle {
+                                width: 5; height: menuRow.height / 8
+                                color: index % 2 === 0 ? "#e53935" : "#ffffff"
+                            }
+                        }
                     }
 
                     Image {
@@ -448,12 +581,19 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: 10
-                        source: getIconSource(modelData.icon, rowMA.containsPress ? "cyan" : "#00cccc")
+                        source: getIconSource(modelData.icon,
+                                              root.christmasMode ? (rowMA.containsPress ? "white" : "#ffd54a")
+                                                                 : (rowMA.containsPress ? "cyan" : "#00cccc"))
                     }
 
                     Text {
                         anchors.left: parent.left
                         anchors.leftMargin: parent.iconWidth + 22
+                        anchors.right: parent.right
+                        anchors.rightMargin: 28
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         color: rowMA.containsPress ? "white" : Qt.lighter("gray", 1.7)
                         text: modelData.text
@@ -466,7 +606,7 @@ Rectangle {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.cmd2 !== "" ? "⇄" : "›"
-                        color: "#007070"
+                        color: root.christmasMode ? "#d4a017" : "#007070"
                         font.pointSize: Qt.platform.os === "android" ? 12 : 10
                         visible: modelData.cmd1 !== ""
                     }
@@ -475,7 +615,7 @@ Rectangle {
                         id: rowMA
                         anchors.fill: parent
                         property string cmd: modelData.cmd1
-                        onReleased: {
+                        onClicked: {
                             root.executeCommand(cmd, []);
                             if (modelData.cmd2 !== "") {
                                 if (cmd === modelData.cmd1) {
@@ -494,22 +634,23 @@ Rectangle {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: "#005a5a"
+                    color: root.christmasMode ? "#1d5c40" : "#005a5a"
                 }
 
                 // ── Ad banner — inserted after the middle item ────────────
                 Item {
+                    id: adSlot
+                    readonly property bool isAdSlot: index === Math.floor(root.extraMenu.length / 2) - 1
                     width: root.width
-                    height: (index === Math.floor(root.extraMenu.length / 2) - 1 && adBannerLoader.visible)
-                            ? adBannerLoader.height + 16 : 0
+                    height: isAdSlot && adBannerLoader.adIdx >= 0 ? adBannerLoader.height + 16 : 0
                     visible: height > 0
 
                     Loader {
                         id: adBannerLoader
-                        property int adIdx: root.pickAd("sw")
-                        visible: adIdx >= 0
+                        property int adIdx: adSlot.isAdSlot ? root.pickAd("sw") : -1
+                        active: adIdx >= 0
                         width: root.width - 16
-                        height: visible && item ? item.height : 0
+                        height: item ? item.height : 0
                         x: (parent.width - width) / 2
                         anchors.top: parent.top
                         anchors.topMargin: 8
@@ -518,7 +659,7 @@ Rectangle {
                         Connections {
                             target: root
                             onAdRandomSeedChanged: {
-                                adBannerLoader.adIdx = root.pickAd("sw");
+                                if (adSlot.isAdSlot) adBannerLoader.adIdx = root.pickAd("sw");
                             }
                         }
                     }
@@ -590,7 +731,7 @@ Rectangle {
 
             // Rain drops
             Repeater {
-                model: 18
+                model: root.christmasMode ? 0 : 18
                 Rectangle {
                     id: rainDrop
                     property real startX: (index * 43 + 7) % (frogScene.width - 4)
@@ -622,8 +763,24 @@ Rectangle {
                 anchors.bottom: parent.bottom
                 width: parent.width - 16
                 height: 90
-                color: "#0d3b2e"
+                color: root.christmasMode ? "#16506b" : "#0d3b2e"
                 radius: 14
+
+                // Theluji ukingoni mwa bwawa
+                Rectangle {
+                    visible: root.christmasMode
+                    width: parent.width; height: 9; radius: 5
+                    color: "#eef7ff"
+                    Repeater {
+                        model: 9
+                        Rectangle {
+                            x: index * (pond.width - 26) / 8
+                            y: -4 + (index % 3)
+                            width: 26; height: 11; radius: 6
+                            color: "#eef7ff"
+                        }
+                    }
+                }
 
                 // Water shimmer overlay
                 Rectangle {
@@ -723,7 +880,7 @@ Rectangle {
                 color: "#2d7a2d"; radius: 36
                 Rectangle {
                     width: 16; height: 16; radius: 8
-                    color: "#0d3b2e"
+                    color: pond.color
                     anchors.right: parent.right; anchors.rightMargin: -4
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -868,6 +1025,30 @@ Rectangle {
                         NumberAnimation { to: 12; duration: 160 }
                         PauseAnimation  { duration: 480 }
                     }
+                }
+
+                // Kofia ya Santa
+                Item {
+                    visible: root.christmasMode
+                    width: 34; height: 24
+                    x: 10; y: -5
+                    z: 2
+                    Canvas {
+                        anchors.fill: parent
+                        onPaint: {
+                            var ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.fillStyle = "#d62828";
+                            ctx.beginPath();
+                            ctx.moveTo(5, 19);
+                            ctx.quadraticCurveTo(14, -4, 31, 8);
+                            ctx.lineTo(27, 19);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+                    Rectangle { x: 3;  y: 17; width: 28; height: 7; radius: 4; color: "white" }
+                    Rectangle { x: 27; y: 5;  width: 8;  height: 8; radius: 4; color: "white" }
                 }
 
                 // Right arm
@@ -1020,7 +1201,7 @@ Rectangle {
                 "Pi (π) haina mwisho, kama ndoto zako! ♾️",
                 "Maisha ni equation; ukitaka matokeo bora, badili 'Variables' 🧮",
                 "Kujua hesabu ni kuwa na jicho la tatu la kuona dunia 👁️",
-                "Zero (0) ilianzia hapa Afrika — nguvu ya kitu ambacho hakipo! 0️⃣",
+                "Zero (0) kama namba ilikuzwa India ya kale — nguvu ya 'hakuna'! 0️⃣",
                 "Asilimia ni mchezo wa namba, uelewe uwe tajiri 📈",
                 "Fibonacci yuko kwenye ua, konokono, na hata galaxy! 🌀",
                 "Jiometri: Jifunze pembe za dunia ili usichanganywe 📐",
@@ -1066,7 +1247,7 @@ Rectangle {
                 "Machine Learning: Mashine zinajifunza, na wewe je? 🧠",
                 "Magari yanayojiendesha yanakuja, yaandae barabara zetu kidijitali 🚗",
                 "Roboti hazitachukua nafasi ya binadamu, zitachukua kazi zenye kuchosha 🦾",
-                "Virtual Reality (VR): Tembelea ulimwengu mwingine ukiwa chumbani kwako 🽽",
+                "Virtual Reality (VR): Tembelea ulimwengu mwingine ukiwa chumbani kwako 🥽",
                 "3D Printing: Badili mawazo yako kuwa vitu halisi papo hapo 🖨️",
                 "Big Data: Maamuzi bora yanatolewa na namba, siyo hisia 📊",
                 "Internet of Things (IoT): Hebu fikiria jokofu likikuambia maziwa yameisha! 🥛",
@@ -1108,7 +1289,7 @@ Rectangle {
                 // Sayansi ya jumla
                 "Sayansi ni uchawi wa kweli! ✨",
                 "Ulimwengu una siri nyingi — tafuta! 🔭",
-                "Newton aliona toffa, akapata sheria! 🍎",
+                "Newton aliona tofaa, akapata sheria! 🍎",
                 "DNA ni msimbo wa maisha yetu 🧬",
                 "Angani kuna nyota zaidi ya mchanga! 🌌",
                 "Mwanga husafiri kwa km 300,000 kwa sekunde ⚡",
@@ -1140,7 +1321,7 @@ Rectangle {
                 "Elimu haina mwisho wala kikomo",
                 "Swali moja linaweza kubadilisha dunia ❓",
                 "Einstein alipofeli — aliendelea tu! 💪",
-                "Jifunza kwa makosa, siyo kwa hofu",
+                "Jifunze kwa makosa, siyo kwa hofu",
                 "Kila mtaalamu alikuwa mgeni kwanza 🌱",
                 "Soma, jaribu, anguka, simama, rudia ♻️",
                 "Tanzania ina akili nyingi — itumie! 🇹🇿",
@@ -1150,6 +1331,19 @@ Rectangle {
                 "Mwili wako una seli trilioni 37! 🦠",
                 "Moyo hudunda mara 100,000 kwa siku ❤️",
                 "Ubongo wako ni kompyuta bora zaidi 🧠"
+            ]
+
+            // Huonekana mwanzoni mwa maongezi wakati wa sikukuu
+            readonly property var christmasPhrases: [
+                "Upendo na amani viwe nawe msimu huu 🎄",
+                "Zawadi bora msimu huu ni ujuzi mpya 🎁",
+                "Santa angetumia algorithm gani kufika kila nyumba? 🎅",
+                "Kula pilau, pumzika, kisha soma kidogo 🍛",
+                "Washirikishe wengine furaha na maarifa ✨",
+                "Taa za Krismasi ni saketi za umeme — sayansi kila mahali! 💡",
+                "Fuwele za theluji zina pande sita ❄️",
+                "Mwaka " + root.newYear + " uwe mwaka wako wa kujifunza coding! 💻",
+                "Safiri salama msimu huu wa sikukuu 🚌"
             ]
 
             // Phrases za session hii (hazijasomwa bado)
@@ -1179,6 +1373,8 @@ Rectangle {
 
             // Ongeza phrase moja kwenye seen set na hifadhi
             function markSeen(phrase) {
+                // Salamu na maneno ya sikukuu hayahifadhiwi
+                if (frogScene.allPhrases.indexOf(phrase) < 0) { return; }
                 var obj = loadSeenSet();
                 obj[phrase] = true;
                 saveSeenSet(obj);
@@ -1219,6 +1415,10 @@ Rectangle {
                     name + ", tujifunze pamoja! 📚",
                     name + ", wewe ni programu inayokua! 💻"
                 ];
+                if (root.christmasMode) {
+                    greetings = ["Krismasi Njema " + name + "! 🎅"]
+                                .concat(shufflePhrases(frogScene.christmasPhrases));
+                }
                 return greetings.concat(shufflePhrases(unseen));
             }
 
@@ -1276,6 +1476,109 @@ Rectangle {
                     frogScene.greetMode = "ask";
                     bubbleText.startTypewriter("Unaitwa nani? 🐸");
                 }
+            }
+
+            // ── Santa na kulungu wakipita angani ──────────────────────────
+            Text {
+                id: santaRide
+                visible: root.christmasMode
+                text: "🦌🦌🎅🎁"
+                font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                x: frogScene.width
+                y: 48
+                SequentialAnimation {
+                    running: root.christmasMode && root.visible
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: 2500 }
+                    NumberAnimation {
+                        target: santaRide; property: "x"
+                        from: frogScene.width; to: -santaRide.width
+                        duration: 7000
+                    }
+                    PauseAnimation { duration: 6000 }
+                }
+            }
+
+            // ── Mti wa Krismasi na zawadi ─────────────────────────────────
+            Item {
+                id: xmasTree
+                visible: root.christmasMode
+                width: 72; height: 104
+                x: 18
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 62
+
+                Canvas {
+                    anchors.fill: parent
+                    onPaint: {
+                        var ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.fillStyle = "#6d4c2f";
+                        ctx.fillRect(31, 86, 10, 18);
+                        function tier(top, bottom, half, shade) {
+                            ctx.fillStyle = shade;
+                            ctx.beginPath();
+                            ctx.moveTo(36, top);
+                            ctx.lineTo(36 + half, bottom);
+                            ctx.lineTo(36 - half, bottom);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                        tier(40, 90, 36, "#1b7a3d");
+                        tier(26, 66, 29, "#229049");
+                        tier(12, 42, 21, "#2aa655");
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -4
+                    text: "★"
+                    color: "#ffd54a"
+                    font.pixelSize: 22
+                    scale: root.lightPhase === 0 ? 1.2 : 1.0
+                    Behavior on scale { NumberAnimation { duration: 250 } }
+                }
+
+                Repeater {
+                    model: [ [34,28], [27,39], [44,49], [28,59], [52,62], [17,83], [36,75], [55,83] ]
+                    Rectangle {
+                        x: modelData[0]; y: modelData[1]
+                        width: 6; height: 6; radius: 3
+                        color: root.lightColors[index % 4]
+                        opacity: (index + root.lightPhase) % 3 !== 0 ? 1.0 : 0.3
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                }
+
+                // Zawadi
+                Rectangle {
+                    x: 2; y: 90; width: 18; height: 14; color: "#d62828"
+                    Rectangle { x: 7; width: 4; height: parent.height; color: "#ffd54a" }
+                }
+                Rectangle {
+                    x: 52; y: 93; width: 14; height: 11; color: "#1565c0"
+                    Rectangle { x: 5; width: 4; height: parent.height; color: "white" }
+                }
+            }
+
+            // ── Mtu wa theluji ────────────────────────────────────────────
+            Item {
+                visible: root.christmasMode
+                width: 40; height: 66
+                anchors.right: parent.right; anchors.rightMargin: 22
+                anchors.bottom: parent.bottom; anchors.bottomMargin: 68
+
+                Rectangle { x: 2;  y: 30; width: 36; height: 36; radius: 18; color: "#f4faff" }
+                Rectangle { x: 8;  y: 12; width: 24; height: 24; radius: 12; color: "#ffffff" }
+                Rectangle { x: 11; y: 0;  width: 18; height: 13; color: "#222222" }
+                Rectangle { x: 6;  y: 12; width: 28; height: 3;  color: "#222222" }
+                Rectangle { x: 14; y: 19; width: 3;  height: 3;  radius: 2; color: "black" }
+                Rectangle { x: 23; y: 19; width: 3;  height: 3;  radius: 2; color: "black" }
+                Rectangle { x: 19; y: 24; width: 11; height: 3;  radius: 1; color: "#ff7a1a" }
+                Rectangle { x: 9;  y: 32; width: 22; height: 5;  radius: 2; color: "#d62828" }
+                Rectangle { x: 18; y: 43; width: 4;  height: 4;  radius: 2; color: "#333333" }
+                Rectangle { x: 18; y: 52; width: 4;  height: 4;  radius: 2; color: "#333333" }
             }
 
             // ── Speech bubble ─────────────────────────────────────────────
@@ -1338,7 +1641,10 @@ Rectangle {
                             running: false
                             onTriggered: {
                                 if (bubbleText.charCount < bubbleText.fullText.length) {
-                                    bubbleText.charCount++;
+                                    var step = 1;
+                                    var code = bubbleText.fullText.charCodeAt(bubbleText.charCount);
+                                    if (code >= 0xD800 && code <= 0xDBFF) { step = 2; }
+                                    bubbleText.charCount += step;
                                 } else {
                                     stop();
                                     if (frogScene.greetMode === "chat") {
@@ -1745,9 +2051,41 @@ Rectangle {
         }
     }
 
+    // ── Theluji inayoanguka ───────────────────────────────────────────────
+    Item {
+        id: snowLayer
+        anchors.top: menu.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: menu.height
+        clip: true
+        z: 20
+        visible: root.christmasMode
+
+        Repeater {
+            model: root.christmasMode ? 30 : 0
+            Rectangle {
+                property real fall: 0
+                readonly property real pos: (fall + ((index * 37) % 100) / 100) % 1
+                width: 2 + index % 4; height: width; radius: width / 2
+                color: "white"
+                opacity: 0.3 + (index % 4) * 0.12
+                x: ((index * 61 + 13) % 101) / 101 * snowLayer.width
+                   + Math.sin(pos * Math.PI * 6) * (6 + (index % 5) * 3)
+                y: pos * (snowLayer.height + 10) - 10
+                NumberAnimation on fall {
+                    from: 0; to: 1
+                    duration: 16000 + (index % 7) * 3000
+                    loops: Animation.Infinite
+                    running: root.visible
+                }
+            }
+        }
+    }
+
     // Bottom cyan line — always sits just below the Column
     Rectangle {
-        color: "cyan"
+        color: root.christmasMode ? "#d4a017" : "cyan"
         width: parent.width
         height: 2
         anchors.top: menu.bottom
