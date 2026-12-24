@@ -1678,6 +1678,8 @@ def getUpdatedMenu(string url, string xml, string label)
 
 output = addLinkToMenuXML("|","#",output);
 output = addLinkToMenuXML("|","#",output);
+output = addLinkToMenuXML("|","#",output);
+output = addLinkToMenuXML("|","#",output);
 
 	output = addLinkToMenuXML("|------ " +  label,"#",output);
 
