@@ -1788,7 +1788,7 @@ def getUpdatedMenu(string url, string xml, string label)
 output = addLinkToMenuXML("|","#",output);
 output = addLinkToMenuXML("|","#",output);
 output = addLinkToMenuXML("|","#",output);
-output = addLinkToMenuXML("|","#",output);
+
 
 	output = addLinkToMenuXML("|--------- " +  label,"#",output);
 
@@ -2702,7 +2702,7 @@ def deleteBrokenMainPages()
 }
 
 
-def deleteResultsSavedBeforeRankFix()
+def do2026Fix()
 {
   var key = "RANK_FIX_2026_RESET_DONE";
   if(!getData(key).isEmpty()){
@@ -2721,6 +2721,8 @@ def deleteResultsSavedBeforeRankFix()
     }
   });
 
+  deleteBrokenMainPages();
+
   saveOrUpdateData(key,"1");
 }
 
@@ -2735,7 +2737,7 @@ setupExtraMenu();
 downloadComputedMainPages("https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/computed/FTNA/FTNA.txt");
 */
 
-deleteResultsSavedBeforeRankFix();
+do2026Fix();
 
 doDataReset();
 
@@ -2753,7 +2755,6 @@ utalii();
 
 setShareDialogImage();
 
-deleteBrokenMainPages();
 
 }
 
