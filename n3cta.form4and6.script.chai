@@ -1750,22 +1750,96 @@ def getForm4n6UpdatedMenu(string f4url, string f6url, string xml)
 
 //---------------------------------------------------------------------
 
-def updateMenu(string menu) { 
-
-if(!AUTO_MENU_UPDATE_ENABLED){
-   return menu;
-} else {
-   var output = menu; 
-   if (isGeneralApp()) {
-     output =  getForm4n6UpdatedMenu("https://necta.go.tz/results/view/csee","https://necta.go.tz/results/view/acsee",output); 
-   } else if (isForm4App()) {
-     output =  getUpdatedMenu("https://necta.go.tz/results/view/csee",output,"FORM FOUR"); 
-   } else if (isForm6App()) {
-     output =  getUpdatedMenu("https://necta.go.tz/results/view/acsee",output,"FORM SIX"); 
+// Gives a plain menu XML the same layout that getUpdatedMenu builds
+def formatMenu(string xml, string header)
+{
+   if(xml.contains("Menu updated on:", false)){
+      return xml; // already formatted
    }
-   return output; 
+
+   var output = "";
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML(header,"#",output);
+
+   var found = false;
+   var rest = xml;
+   var tag = rest.getTag("RESULTS", 0);
+   while(tag.valid){
+      output = output.remove("</NECTA_RESULTS>",false) + tag.value + "</NECTA_RESULTS>";
+      found = true;
+      rest = rest.removeAtPosition(0, tag.index + tag.length);
+      tag = rest.getTag("RESULTS", 0);
+   }
+
+   if(!found){
+      return xml;
+   }
+
+   var timeStamp = getTimestamp();
+   var lastUpdated = "Menu updated on: " + getDate(timeStamp).remove("today,",false) + " " + getTime(timeStamp);
+   output = addLinkToMenuXML("|--------- " + lastUpdated,"#",output);
+   return "<?xml version='1.0' encoding='UTF-8'?><NECTA_RESULTS>" + output;
 }
-   
+
+// Same layout as getForm4n6UpdatedMenu, built from a plain menu XML
+def formatForm4n6Menu(string xml)
+{
+   if(xml.contains("Menu updated on:", false)){
+      return xml;
+   }
+
+   var form4 = "";
+   var form6 = "";
+   var rest = xml;
+   var tag = rest.getTag("RESULTS", 0);
+   while(tag.valid){
+      if(tag.value.contains("/acsee/", false)){
+         form6 = form6 + tag.value;
+      } else {
+         form4 = form4 + tag.value;
+      }
+      rest = rest.removeAtPosition(0, tag.index + tag.length);
+      tag = rest.getTag("RESULTS", 0);
+   }
+
+   if(form4.isEmpty() && form6.isEmpty()){
+      return xml;
+   }
+
+   var output = "";
+   output = addLinkToMenuXML("|--------- FORM FOUR","#",output);
+   output = output.remove("</NECTA_RESULTS>",false) + form4 + "</NECTA_RESULTS>";
+   output = addLinkToMenuXML("|--------- FORM SIX","#",output);
+   output = output.remove("</NECTA_RESULTS>",false) + form6 + "</NECTA_RESULTS>";
+
+   var timeStamp = getTimestamp();
+   var lastUpdated = "Menu updated on: " + getDate(timeStamp).remove("today,",false) + " " + getTime(timeStamp);
+   output = addLinkToMenuXML("|--------- " + lastUpdated,"#",output);
+   return "<?xml version='1.0' encoding='UTF-8'?><NECTA_RESULTS>" + output;
+}
+
+
+def updateMenu(string menu) {
+   var output = menu;
+   if (isGeneralApp()) {
+      if(AUTO_MENU_UPDATE_ENABLED){
+         output = getForm4n6UpdatedMenu("https://necta.go.tz/results/view/csee","https://necta.go.tz/results/view/acsee",menu);
+      }
+      return formatForm4n6Menu(output);
+   } else if (isForm4App()) {
+      if(AUTO_MENU_UPDATE_ENABLED){
+         output = getUpdatedMenu("https://necta.go.tz/results/view/csee",menu,"FORM FOUR");
+      }
+      return formatMenu(output,"|--------- FORM FOUR");
+   } else if (isForm6App()) {
+      if(AUTO_MENU_UPDATE_ENABLED){
+         output = getUpdatedMenu("https://necta.go.tz/results/view/acsee",menu,"FORM SIX");
+      }
+      return formatMenu(output,"|--------- FORM SIX");
+   }
+   return output;
 }
 
 
