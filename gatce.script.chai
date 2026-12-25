@@ -1702,15 +1702,46 @@ output = addLinkToMenuXML("","#",output);
 	return (!linkFound) ? xml : output;
 }
 
+// Gives a plain menu XML the same layout that getUpdatedMenu builds
+def formatMenu(string xml, string header)
+{
+   if(xml.contains("Menu updated on:", false)){
+      return xml; // already formatted
+   }
 
-def updateMenu(string menu) { 
-  
- if(!AUTO_MENU_UPDATE_ENABLED){
-   return menu;
-} else {
-   return getUpdatedMenu("https://www.necta.go.tz/results/view/gatce",menu,"MATOKEO YA UALIMU NGAZI YA CHETI"); 
+   var output = "";
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML("","#",output);
+   output = addLinkToMenuXML(header,"#",output);
+
+   var found = false;
+   var rest = xml;
+   var tag = rest.getTag("RESULTS", 0);
+   while(tag.valid){
+      output = output.remove("</NECTA_RESULTS>",false) + tag.value + "</NECTA_RESULTS>";
+      found = true;
+      rest = rest.removeAtPosition(0, tag.index + tag.length);
+      tag = rest.getTag("RESULTS", 0);
+   }
+
+   if(!found){
+      return xml;
+   }
+
+   var timeStamp = getTimestamp();
+   var lastUpdated = "Menu updated on: " + getDate(timeStamp).remove("today,",false) + " " + getTime(timeStamp);
+   output = addLinkToMenuXML("|--------- " + lastUpdated,"#",output);
+   return "<?xml version='1.0' encoding='UTF-8'?><NECTA_RESULTS>" + output;
 }
 
+
+def updateMenu(string menu) {
+   var output = menu;
+   if(AUTO_MENU_UPDATE_ENABLED){
+      output = getUpdatedMenu("https://www.necta.go.tz/results/view/gatce",menu,"MATOKEO YA UALIMU NGAZI YA CHETI");
+   }
+   return formatMenu(output,"|--------- MATOKEO YA UALIMU NGAZI YA CHETI");
 }
 
 
