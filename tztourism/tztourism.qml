@@ -1757,7 +1757,7 @@ ListElement {
                     radius: 4; color: "#e8f5e9"; border.color: "#4caf50"; border.width: 1
                     Text { id: _enPrice; anchors.centerIn: parent; font.bold: true; color: "#2e7d32"
                         font.pointSize: Qt.platform.os === "android" ? 11 : 9
-                        text: "💰 From TZS 50,000/= per month" }
+                        text: "💰 From TZS 1,650,000/= per month" }
                 }
                 Row {
                     spacing: 8
@@ -1836,7 +1836,7 @@ ListElement {
                     radius: 4; color: "#e8f5e9"; border.color: "#4caf50"; border.width: 1
                     Text { id: _swPrice; anchors.centerIn: parent; font.bold: true; color: "#2e7d32"
                         font.pointSize: Qt.platform.os === "android" ? 11 : 9
-                        text: "💰 Kuanzia TZS 50,000/= kwa mwezi" }
+                        text: "💰 Kuanzia TZS 1,650,000/= kwa mwezi" }
                 }
                 Row {
                     spacing: 8
