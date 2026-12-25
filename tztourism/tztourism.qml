@@ -276,19 +276,19 @@ Rectangle {
     ListModel {
         id: attractionModel
 
-        ListElement {
-            name_en: "Mount Kilimanjaro"; name_sw: "Mlima Kilimanjaro"
-            imageFile: "./kilimanjaro.jpg"
-            desc_en: "Africa's highest peak and a dormant volcano. A challenging but rewarding climb for adventurers."
-            desc_sw: "Mlima mrefu zaidi Afrika na volkano iliyolala. Changamoto lakini yenye thawabu kwa wapandaji wajasiri."
-        }
-
-      ListElement {
+ListElement {
             name_en: "Zanzibar (Stone Town & Beaches)"; name_sw: "Zanzibar (Mji Mkongwe na Fukwe)"
             imageFile: "./zanzibar_st2.jpg"
             desc_en: "Historic Stone Town, spice farms, and pristine beaches make Zanzibar a unique cultural and relaxation hub."
             desc_sw: "Mji Mkongwe wa kihistoria, mashamba ya viungo, na fukwe safi hufanya Zanzibar kuwa kitovu cha kipekee cha utamaduni na mapumziko."
         }
+
+        ListElement {
+            name_en: "Mount Kilimanjaro"; name_sw: "Mlima Kilimanjaro"
+            imageFile: "./kilimanjaro.jpg"
+            desc_en: "Africa's highest peak and a dormant volcano. A challenging but rewarding climb for adventurers."
+            desc_sw: "Mlima mrefu zaidi Afrika na volkano iliyolala. Changamoto lakini yenye thawabu kwa wapandaji wajasiri."
+        }      
 
     ListElement {
             name_en: "Ngorongoro Conservation Area"; name_sw: "Mamlaka ya Hifadhi ya Ngorongoro"
