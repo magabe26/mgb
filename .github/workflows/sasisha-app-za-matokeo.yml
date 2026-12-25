@@ -29,13 +29,13 @@ jobs:
           node-version: "20"
 
       # Orodha ya kurasa na mafaili (resultsFiles) iko juu ya .github/workflows/scripts/update-necta.js
-      - name: Sasisha menu za NECTA
+      - name: Sasisha menu za matokeo moja moja
         id: necta
         run: node --dns-result-order=ipv4first .github/workflows/scripts/update-necta.js
 
       # CSEE (Form 4) na ACSEE (Form 6) -> mgb2_6.xml
       # Orodha (resultsFiles) iko juu ya .github/workflows/scripts/form4n6-menu-update.js
-      - name: Sasisha menu za Form 4 na Form 6
+      - name: Sasisha menu ya matokea ys Form 4 na 6
         id: form4n6
         if: ${{ !cancelled() }}    # inaendeshwa hata kama hatua ya juu imefeli
         run: node --dns-result-order=ipv4first .github/workflows/scripts/form4n6-menu-update.js
