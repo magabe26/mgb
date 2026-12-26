@@ -223,7 +223,7 @@ Rectangle {
                         id: _enPrice
                         anchors.centerIn: parent; font.bold: true; color: "#2e7d32"
                         font.pointSize: Qt.platform.os === "android" ? 11 : 9
-                        text: "💰 From TZS 950,000/= per month"
+                        text: "💰 From TZS 1,650,000/= per month"
                     }
                 }
                 Row {
@@ -337,7 +337,7 @@ Rectangle {
                         id: _swPrice
                         anchors.centerIn: parent; font.bold: true; color: "#2e7d32"
                         font.pointSize: Qt.platform.os === "android" ? 11 : 9
-                        text: "💰 Kuanzia TZS 950,000/= kwa mwezi"
+                        text: "💰 Kuanzia TZS 1,650,000/= kwa mwezi"
                     }
                 }
                 Row {
