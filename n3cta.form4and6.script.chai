@@ -1809,6 +1809,10 @@ def formatForm4n6Menu(string xml)
    }
 
    var output = "";
+output = addLinkToMenuXML("","#",output);
+output = addLinkToMenuXML("","#",output);
+output = addLinkToMenuXML("","#",output);
+
    output = addLinkToMenuXML("|--------- FORM FOUR","#",output);
    output = output.remove("</NECTA_RESULTS>",false) + form4 + "</NECTA_RESULTS>";
    output = addLinkToMenuXML("|--------- FORM SIX","#",output);
