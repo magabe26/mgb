@@ -131,13 +131,13 @@ Rectangle {
 
     property int adRandomSeed: Math.floor(Math.random() * 9999)
 
-    // Rotate ad seed every 3 minutes
+    // Show the next ad every 20 seconds
     Timer {
-        interval: 180000
+        interval: 20000
         repeat: true
         running: true
         onTriggered: {
-            root.adRandomSeed = Math.floor(Math.random() * 9999);
+            root.adRandomSeed += 1;
         }
     }
 
