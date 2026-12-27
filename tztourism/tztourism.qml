@@ -1695,8 +1695,8 @@ ListElement {
     //   3. Add its lang ("en","sw","both") at the same index in adsLang
     // ════════════════════════════════════════════════════════════════════
 
-    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adMichango, adDuka, adDaftari, adKikoba, adMichango, adDuka ]
-    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",       "sw",   "sw",      "sw",     "sw",       "sw"   ]
+    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adMichango, adDuka, adKuku, adDaftari, adKikoba, adMichango, adDuka, adKuku ]
+    property var adsLang: [ "en",      "sw",      "sw", "sw", "sw", "sw", "sw", "sw", "sw", "sw", "sw", "sw" ]
     // ↑ add client components and their langs here, same order
 
     property int adRandomSeed: Math.floor(Math.random() * 9999)
@@ -2249,6 +2249,124 @@ ListElement {
                 id: adDukaTap
                 anchors.fill: parent
                 onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.duka&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
+            }
+        }
+    }
+
+    // ── Tangazo: Kuku Wangu ──
+    Component {
+        id: adKuku
+        Rectangle {
+            id: adKukuCard
+            width: parent ? parent.width : 0
+            height: adKukuCol.height + 24
+            radius: 12
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#8b541a" }
+                GradientStop { position: 1.0; color: "#4f2e10" }
+            }
+            scale: adKukuTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: 100 } }
+
+            Column {
+                id: adKukuCol
+                anchors.top: parent.top; anchors.topMargin: 12
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "Tangazo"; color: "#ccffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                }
+                Row {
+                    width: parent.width
+                    spacing: 10
+                    Rectangle {
+                        id: adKukuIcon
+                        width: 52; height: 52; radius: 12; color: "#4f2e10"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon (hen) painted on a 512 x 512 grid
+                        Canvas {
+                            anchors.fill: parent
+                            onPaint: {
+                                var c = getContext("2d")
+                                c.reset()
+                                c.scale(width / 512, height / 512)
+                                function dot(color, x, y, r) {
+                                    c.fillStyle = color
+                                    c.beginPath()
+                                    c.arc(x, y, r, 0, 2 * Math.PI, false)
+                                    c.fill()
+                                }
+                                dot("#d62f1f", 213, 120, 40)
+                                dot("#d62f1f", 262, 94, 43)
+                                dot("#d62f1f", 303, 120, 40)
+                                c.fillStyle = "#fff5dd"
+                                c.beginPath()
+                                c.arc(256, 256, 131, Math.PI, 2 * Math.PI, false)
+                                c.lineTo(387, 300)
+                                c.arc(256, 300, 131, 0, Math.PI, false)
+                                c.closePath()
+                                c.fill()
+                                dot("#2b1a08", 202, 234, 22)
+                                dot("#2b1a08", 310, 234, 22)
+                                c.save()
+                                c.translate(256, 344)
+                                c.scale(22, 32)
+                                dot("#d62f1f", 0, 0, 1)
+                                c.restore()
+                                c.fillStyle = "#f28c28"
+                                c.beginPath()
+                                c.moveTo(213, 272)
+                                c.lineTo(256, 245)
+                                c.lineTo(299, 272)
+                                c.lineTo(256, 321)
+                                c.closePath()
+                                c.fill()
+                            }
+                        }
+                    }
+                    Column {
+                        width: parent.width - adKukuIcon.width - 10
+                        spacing: 2
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                            text: "Kuku Wangu"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffd54a"
+                            font.pointSize: Qt.platform.os === "android" ? 12 : 10
+                            text: "Unafuga kuku? Unajua kundi lako lina faida kiasi gani?"
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap; color: "#ffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                    lineHeight: 1.2
+                    text: "✅ Vikumbusho vya chanjo\n✅ Chakula, mayai na vifo\n✅ Faida ya kila kundi"
+                }
+                Rectangle {
+                    width: parent.width
+                    height: adKukuBtn.implicitHeight + 18
+                    radius: height / 2
+                    color: "#ffc107"
+                    Text {
+                        id: adKukuBtn
+                        anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                        font.pointSize: Qt.platform.os === "android" ? 13 : 11
+                        text: "⬇ Pakua BURE kwenye Google Play"
+                    }
+                }
+            }
+
+            MouseArea {
+                id: adKukuTap
+                anchors.fill: parent
+                onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.kuku&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
             }
         }
     }
