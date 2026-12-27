@@ -1695,8 +1695,8 @@ ListElement {
     //   3. Add its lang ("en","sw","both") at the same index in adsLang
     // ════════════════════════════════════════════════════════════════════
 
-    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adDaftari, adKikoba ]
-    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",      "sw"     ]
+    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adMichango, adDaftari, adKikoba, adMichango ]
+    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",       "sw",      "sw",     "sw"       ]
     // ↑ add client components and their langs here, same order
 
     property int adRandomSeed: Math.floor(Math.random() * 9999)
@@ -2031,6 +2031,84 @@ ListElement {
                 id: adKikobaTap
                 anchors.fill: parent
                 onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.kikoba&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
+            }
+        }
+    }
+
+    // ── Tangazo: Michango Yetu ──
+    Component {
+        id: adMichango
+        Rectangle {
+            id: adMichangoCard
+            width: parent ? parent.width : 0
+            height: adMichangoCol.height + 24
+            radius: 12
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#c2461b" }
+                GradientStop { position: 1.0; color: "#6e0f2e" }
+            }
+            scale: adMichangoTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: 100 } }
+
+            Column {
+                id: adMichangoCol
+                anchors.top: parent.top; anchors.topMargin: 12
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "Tangazo"; color: "#ccffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                }
+                Row {
+                    width: parent.width
+                    spacing: 10
+                    Rectangle {
+                        id: adMichangoIcon
+                        width: 52; height: 52; radius: 12; color: "#ffffff"
+                        Text { anchors.centerIn: parent; text: "🎊"; font.pixelSize: 30 }
+                    }
+                    Column {
+                        width: parent.width - adMichangoIcon.width - 10
+                        spacing: 2
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                            text: "Michango Yetu"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffd54a"
+                            font.pointSize: Qt.platform.os === "android" ? 12 : 10
+                            text: "Harusi, send-off au msiba? Michango bila kuchanganyikiwa!"
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap; color: "#ffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                    lineHeight: 1.2
+                    text: "✅ Jua nani ametoa na nani bado\n✅ Matumizi na salio vinahesabiwa\n✅ Tuma orodha kwenye WhatsApp mara moja"
+                }
+                Rectangle {
+                    width: parent.width
+                    height: adMichangoBtn.implicitHeight + 18
+                    radius: height / 2
+                    color: "#ffc107"
+                    Text {
+                        id: adMichangoBtn
+                        anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                        font.pointSize: Qt.platform.os === "android" ? 13 : 11
+                        text: "⬇ Pakua BURE kwenye Google Play"
+                    }
+                }
+            }
+
+            MouseArea {
+                id: adMichangoTap
+                anchors.fill: parent
+                onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.michango&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
             }
         }
     }
