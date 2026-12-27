@@ -434,8 +434,18 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         id: adDaftariIcon
-                        width: 52; height: 52; radius: 12; color: "#ffffff"
-                        Text { anchors.centerIn: parent; text: "📒"; font.pixelSize: 30 }
+                        width: 52; height: 52; radius: 12; color: "#0c6e4e"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon drawn on a 512 x 512 grid
+                        Item {
+                            width: 512; height: 512
+                            scale: 52 / 512; transformOrigin: Item.TopLeft
+                            Rectangle { x: 116; y: 74; width: 56; height: 364; color: "#ffc107"; antialiasing: true }
+                            Rectangle { x: 172; y: 74; width: 224; height: 364; color: "#ffffff"; antialiasing: true }
+                            Rectangle { x: 214; y: 158; width: 140; height: 28; color: "#0c6e4e"; antialiasing: true }
+                            Rectangle { x: 214; y: 242; width: 140; height: 28; color: "#0c6e4e"; antialiasing: true }
+                            Rectangle { x: 214; y: 326; width: 98; height: 28; color: "#0c6e4e"; antialiasing: true }
+                        }
                     }
                     Column {
                         width: parent.width - adDaftariIcon.width - 10
@@ -512,8 +522,19 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         id: adKikobaIcon
-                        width: 52; height: 52; radius: 12; color: "#ffffff"
-                        Text { anchors.centerIn: parent; text: "🤝"; font.pixelSize: 30 }
+                        width: 52; height: 52; radius: 12; color: "#291b5e"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon drawn on a 512 x 512 grid
+                        Item {
+                            width: 512; height: 512
+                            scale: 52 / 512; transformOrigin: Item.TopLeft
+                            Rectangle { x: 167; y: 192; width: 28; height: 76; color: "#ffffff"; antialiasing: true; rotation: 27 }
+                            Rectangle { x: 317; y: 192; width: 28; height: 76; color: "#ffffff"; antialiasing: true; rotation: -27 }
+                            Rectangle { x: 220; y: 334; width: 72; height: 24; color: "#ffffff"; antialiasing: true; rotation: 0 }
+                            Rectangle { x: 196; y: 106; width: 120; height: 120; color: "#ffb703"; antialiasing: true; radius: 60 }
+                            Rectangle { x: 88; y: 274; width: 120; height: 120; color: "#ffb703"; antialiasing: true; radius: 60 }
+                            Rectangle { x: 304; y: 274; width: 120; height: 120; color: "#ffb703"; antialiasing: true; radius: 60 }
+                        }
                     }
                     Column {
                         width: parent.width - adKikobaIcon.width - 10
@@ -590,8 +611,20 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         id: adMichangoIcon
-                        width: 52; height: 52; radius: 12; color: "#ffffff"
-                        Text { anchors.centerIn: parent; text: "🎊"; font.pixelSize: 30 }
+                        width: 52; height: 52; radius: 12; color: "#6e0f2e"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon drawn on a 512 x 512 grid
+                        Item {
+                            width: 512; height: 512
+                            scale: 52 / 512; transformOrigin: Item.TopLeft
+                            Rectangle { x: 135; y: 135; width: 242; height: 242; color: "#fcd116"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 178; y: 178; width: 157; height: 157; color: "#6e0f2e"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 217; y: 217; width: 78; height: 78; color: "#fff4dc"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 232; y: 48; width: 48; height: 48; color: "#1e8a4c"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 232; y: 416; width: 48; height: 48; color: "#1e8a4c"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 48; y: 232; width: 48; height: 48; color: "#1e8a4c"; antialiasing: true; rotation: 45 }
+                            Rectangle { x: 416; y: 232; width: 48; height: 48; color: "#1e8a4c"; antialiasing: true; rotation: 45 }
+                        }
                     }
                     Column {
                         width: parent.width - adMichangoIcon.width - 10
