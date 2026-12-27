@@ -126,8 +126,8 @@ Rectangle {
     //   2. Append it to adsPool
     //   3. Append its lang at the same index in adsLang
     // ─────────────────────────────────────────────────────────────────────
-    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adMichango, adDaftari, adKikoba, adMichango ]
-    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",       "sw",      "sw",     "sw"       ]
+    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adMichango, adDuka, adDaftari, adKikoba, adMichango, adDuka ]
+    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",       "sw",   "sw",      "sw",     "sw",       "sw"   ]
 
     property int adRandomSeed: Math.floor(Math.random() * 9999)
 
@@ -665,6 +665,113 @@ Rectangle {
                 id: adMichangoTap
                 anchors.fill: parent
                 onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.michango&referrer=utm_source%3Dmatokeo%26utm_medium%3Dmenu_ad")
+            }
+        }
+    }
+
+    // ── Tangazo: Duka Langu ──
+    Component {
+        id: adDuka
+        Rectangle {
+            id: adDukaCard
+            width: parent ? parent.width : 0
+            height: adDukaCol.height + 24
+            radius: 12
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#12807a" }
+                GradientStop { position: 1.0; color: "#0b4f4a" }
+            }
+            scale: adDukaTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: 100 } }
+
+            Column {
+                id: adDukaCol
+                anchors.top: parent.top; anchors.topMargin: 12
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "Tangazo"; color: "#ccffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                }
+                Row {
+                    width: parent.width
+                    spacing: 10
+                    Rectangle {
+                        id: adDukaIcon
+                        width: 52; height: 52; radius: 12; color: "#0b4f4a"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon painted on a 512 x 512 grid
+                        Canvas {
+                            anchors.fill: parent
+                            onPaint: {
+                                var c = getContext("2d")
+                                c.reset()
+                                c.scale(width / 512, height / 512)
+                                function shape(color, points) {
+                                    c.fillStyle = color
+                                    c.beginPath()
+                                    c.moveTo(points[0], points[1])
+                                    for (var i = 2; i < points.length; i += 2) c.lineTo(points[i], points[i + 1])
+                                    c.closePath()
+                                    c.fill()
+                                }
+                                shape("#fff6e8", [131, 228, 381, 228, 381, 421, 131, 421])
+                                shape("#0b4f4a", [222, 296, 290, 296, 290, 421, 222, 421])
+                                shape("#f28c28", [131, 91, 381, 91, 415, 193, 97, 193])
+                                shape("#ffffff", [193, 91, 256, 91, 256, 193, 176, 193])
+                                shape("#ffffff", [319, 91, 381, 91, 415, 193, 336, 193])
+                                var colors = ["#f28c28", "#ffffff", "#f28c28", "#ffffff"]
+                                for (var k = 0; k < 4; k++) {
+                                    c.fillStyle = colors[k]
+                                    c.beginPath()
+                                    c.arc(137 + k * 79.5, 193, 40, 0, Math.PI, false)
+                                    c.fill()
+                                }
+                            }
+                        }
+                    }
+                    Column {
+                        width: parent.width - adDukaIcon.width - 10
+                        spacing: 2
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                            text: "Duka Langu"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffd54a"
+                            font.pointSize: Qt.platform.os === "android" ? 12 : 10
+                            text: "Unajua duka lako limepata faida kiasi gani leo?"
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap; color: "#ffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                    lineHeight: 1.2
+                    text: "✅ Mauzo na faida ya kila siku\n✅ Onyo bidhaa zikikaribia kuisha\n✅ Uza kwa kipande, kilo au lita"
+                }
+                Rectangle {
+                    width: parent.width
+                    height: adDukaBtn.implicitHeight + 18
+                    radius: height / 2
+                    color: "#ffc107"
+                    Text {
+                        id: adDukaBtn
+                        anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                        font.pointSize: Qt.platform.os === "android" ? 13 : 11
+                        text: "⬇ Pakua BURE kwenye Google Play"
+                    }
+                }
+            }
+
+            MouseArea {
+                id: adDukaTap
+                anchors.fill: parent
+                onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.duka&referrer=utm_source%3Dmatokeo%26utm_medium%3Dmenu_ad")
             }
         }
     }
