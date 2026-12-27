@@ -1695,19 +1695,19 @@ ListElement {
     //   3. Add its lang ("en","sw","both") at the same index in adsLang
     // ════════════════════════════════════════════════════════════════════
 
-    property var adsPool: [ adOwnerEN, adOwnerSW ]
-    property var adsLang: [ "en",      "sw"      ]
+    property var adsPool: [ adOwnerEN, adOwnerSW, adDaftari, adKikoba, adDaftari, adKikoba ]
+    property var adsLang: [ "en",      "sw",      "sw",      "sw",     "sw",      "sw"     ]
     // ↑ add client components and their langs here, same order
 
     property int adRandomSeed: Math.floor(Math.random() * 9999)
 
-    // ── Ad rotation timer — changes seed every 3 minutes ──────────
+    // ── Ad rotation timer — next ad every 20 seconds ──────────
     Timer {
-        interval: 180000
+        interval: 20000
         repeat: true
         running: true
         onTriggered: {
-            app.adRandomSeed = Math.floor(Math.random() * 9999);
+            app.adRandomSeed += 1;
         }
     }
 
@@ -1875,6 +1875,162 @@ ListElement {
                     }
                 }
                 Item { width: 1; height: 4 }
+            }
+        }
+    }
+
+    // ── Tangazo: Daftari la Madeni ──
+    Component {
+        id: adDaftari
+        Rectangle {
+            id: adDaftariCard
+            width: parent ? parent.width : 0
+            height: adDaftariCol.height + 24
+            radius: 12
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#0b6e4f" }
+                GradientStop { position: 1.0; color: "#063d2c" }
+            }
+            scale: adDaftariTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: 100 } }
+
+            Column {
+                id: adDaftariCol
+                anchors.top: parent.top; anchors.topMargin: 12
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "Tangazo"; color: "#ccffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                }
+                Row {
+                    width: parent.width
+                    spacing: 10
+                    Rectangle {
+                        id: adDaftariIcon
+                        width: 52; height: 52; radius: 12; color: "#ffffff"
+                        Text { anchors.centerIn: parent; text: "📒"; font.pixelSize: 30 }
+                    }
+                    Column {
+                        width: parent.width - adDaftariIcon.width - 10
+                        spacing: 2
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                            text: "Daftari la Madeni"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffd54a"
+                            font.pointSize: Qt.platform.os === "android" ? 12 : 10
+                            text: "Unakopesha wateja? Usisahau deni hata moja!"
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap; color: "#ffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                    lineHeight: 1.2
+                    text: "✅ Andika madeni na malipo kwa sekunde chache\n✅ Jua jumla unayodai papo hapo\n✅ Kumbusha wateja kwa WhatsApp au SMS"
+                }
+                Rectangle {
+                    width: parent.width
+                    height: adDaftariBtn.implicitHeight + 18
+                    radius: height / 2
+                    color: "#ffc107"
+                    Text {
+                        id: adDaftariBtn
+                        anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                        font.pointSize: Qt.platform.os === "android" ? 13 : 11
+                        text: "⬇ Pakua BURE kwenye Google Play"
+                    }
+                }
+            }
+
+            MouseArea {
+                id: adDaftariTap
+                anchors.fill: parent
+                onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.daftari&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
+            }
+        }
+    }
+
+    // ── Tangazo: Kikoba Changu ──
+    Component {
+        id: adKikoba
+        Rectangle {
+            id: adKikobaCard
+            width: parent ? parent.width : 0
+            height: adKikobaCol.height + 24
+            radius: 12
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#5b3cc4" }
+                GradientStop { position: 1.0; color: "#2a1a5e" }
+            }
+            scale: adKikobaTap.pressed ? 0.98 : 1.0
+            Behavior on scale { NumberAnimation { duration: 100 } }
+
+            Column {
+                id: adKikobaCol
+                anchors.top: parent.top; anchors.topMargin: 12
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 12; anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "Tangazo"; color: "#ccffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                }
+                Row {
+                    width: parent.width
+                    spacing: 10
+                    Rectangle {
+                        id: adKikobaIcon
+                        width: 52; height: 52; radius: 12; color: "#ffffff"
+                        Text { anchors.centerIn: parent; text: "🤝"; font.pixelSize: 30 }
+                    }
+                    Column {
+                        width: parent.width - adKikobaIcon.width - 10
+                        spacing: 2
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 14 : 11
+                            text: "Kikoba Changu"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffd54a"
+                            font.pointSize: Qt.platform.os === "android" ? 12 : 10
+                            text: "Acha hesabu za kikoba zikuumize kichwa!"
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap; color: "#ffffff"
+                    font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                    lineHeight: 1.2
+                    text: "✅ Hisa, mfuko wa jamii na faini mahali pamoja\n✅ Riba na salio la mikopo vinakokotolewa\n✅ Nakala salama kwenye Google Drive yako"
+                }
+                Rectangle {
+                    width: parent.width
+                    height: adKikobaBtn.implicitHeight + 18
+                    radius: height / 2
+                    color: "#ffc107"
+                    Text {
+                        id: adKikobaBtn
+                        anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                        font.pointSize: Qt.platform.os === "android" ? 13 : 11
+                        text: "⬇ Pakua BURE kwenye Google Play"
+                    }
+                }
+            }
+
+            MouseArea {
+                id: adKikobaTap
+                anchors.fill: parent
+                onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.kikoba&referrer=utm_source%3Dtztourism%26utm_medium%3Dhouse_ad")
             }
         }
     }
