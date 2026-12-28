@@ -1002,6 +1002,108 @@ Rectangle {
             }
         }
 
+        // ── Tangazo la juu: Kadi Yangu (linakaa peke yake, haliko kwenye mzunguko) ──
+        Item {
+            id: kadiTopAd
+            readonly property bool sw: true
+            width: root.width
+            height: kadiTopCard.height + 12
+
+            Rectangle {
+                id: kadiTopCard
+                x: 6; y: 6
+                width: parent.width - 12
+                height: kadiTopRow.height + 20
+                radius: 14
+                border.width: 1; border.color: "#ffc857"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#6d2077" }
+                    GradientStop { position: 1.0; color: "#2a1038" }
+                }
+                scale: kadiTopTap.pressed ? 0.98 : 1.0
+                Behavior on scale { NumberAnimation { duration: 100 } }
+
+                Row {
+                    id: kadiTopRow
+                    x: 10; y: 10
+                    width: parent.width - 20
+                    spacing: 10
+
+                    Rectangle {
+                        id: kadiTopIcon
+                        width: 56; height: 56; radius: 12; color: "#5a1630"
+                        border.width: 1; border.color: "#66ffffff"
+                        // app icon (envelope with a heart) painted on a 72 x 72 grid
+                        Canvas {
+                            anchors.fill: parent
+                            onPaint: {
+                                var c = getContext("2d")
+                                c.reset()
+                                c.scale(width / 72, height / 72)
+                                c.translate(-18, -18)
+                                c.fillStyle = "#fff4dc"
+                                c.fillRect(27, 40, 54, 36)
+                                c.strokeStyle = "#e8c069"
+                                c.lineWidth = 2.5
+                                c.beginPath()
+                                c.moveTo(27, 41)
+                                c.lineTo(54, 62)
+                                c.lineTo(81, 41)
+                                c.stroke()
+                                c.fillStyle = "#c43a57"
+                                c.beginPath()
+                                c.moveTo(54, 65)
+                                c.bezierCurveTo(48, 61, 43, 57, 43, 52)
+                                c.bezierCurveTo(43, 46, 51, 44, 54, 49)
+                                c.bezierCurveTo(57, 44, 65, 46, 65, 52)
+                                c.bezierCurveTo(65, 57, 60, 61, 54, 65)
+                                c.closePath()
+                                c.fill()
+                            }
+                        }
+                    }
+
+                    Column {
+                        width: parent.width - kadiTopIcon.width - 10
+                        spacing: 3
+                        Text {
+                            text: kadiTopAd.sw ? "Tangazo · MPYA" : "Ad · NEW"; color: "#ccffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 9 : 7
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; font.bold: true; color: "#ffffff"
+                            font.pointSize: Qt.platform.os === "android" ? 15 : 12
+                            text: "Kadi Yangu"
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; color: "#ffc857"
+                            font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                            text: kadiTopAd.sw ? "Kadi za harusi, send-off na mchango. Kila mgeni na jina lake!"
+                                               : "Wedding, send-off and contribution cards, with each guest's name!"
+                        }
+                        Rectangle {
+                            width: kadiTopBtn.implicitWidth + 24
+                            height: kadiTopBtn.implicitHeight + 12
+                            radius: height / 2
+                            color: "#ffc107"
+                            Text {
+                                id: kadiTopBtn
+                                anchors.centerIn: parent; font.bold: true; color: "#1b1b1b"
+                                font.pointSize: Qt.platform.os === "android" ? 11 : 9
+                                text: kadiTopAd.sw ? "⬇ Pakua BURE" : "⬇ Get it FREE"
+                            }
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: kadiTopTap
+                    anchors.fill: parent
+                    onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=com.magabelab.kadi&referrer=utm_source%3Dmatokeo%26utm_medium%3Dmenu_top")
+                }
+            }
+        }
+
         Repeater {
             model: root.extraMenu
 
