@@ -4259,7 +4259,7 @@ def beforeDisplayMenuPage(string xml) {
 
 output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/Ads/sikukuu-2027-maridadi.gif", "#", 1, 0.6, "top");
 
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 0.8,0.16, "bottom");
+output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 1,0.12, "bottom");
 
 
 
