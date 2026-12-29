@@ -1104,6 +1104,129 @@ Rectangle {
             }
         }
 
+        // ── Tangazo la website ya Magabe Lab (limechorwa kwa QML, halitumii network) ──
+        Item {
+            id: magabeWebAd
+            width: root.width
+            height: magabeWebCard.height * magabeWebCard.k + 12
+            property int slide: 0
+
+            Timer {
+                interval: 2500; repeat: true
+                running: magabeWebAd.visible
+                onTriggered: magabeWebAd.slide = (magabeWebAd.slide + 1) % 3
+            }
+
+            Rectangle {
+                id: magabeWebCard
+                // imechorwa kwa vipimo vya 320 x 100, kisha inakuzwa kulingana na simu
+                readonly property real k: (magabeWebAd.width - 12) / 320
+                x: 6; y: 6
+                width: 320; height: 100
+                transformOrigin: Item.TopLeft
+                scale: k
+                radius: 10
+                border.width: 1; border.color: "#3f7d5a"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#0f3a24" }
+                    GradientStop { position: 0.55; color: "#07130d" }
+                    GradientStop { position: 1.0; color: "#0d2c44" }
+                }
+
+                function paintIcon(c, kind, width, height) {
+                    c.reset()
+                    c.scale(width / 72, height / 72)
+                    function box(x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h) }
+                    function dot(x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fill() }
+                    if (kind === "daftari") {
+                        box(0, 0, 72, 72, "#0b6e4f")
+                        box(17, 11, 38, 50, "#ffffff"); box(17, 11, 7, 50, "#ffc107")
+                        box(29, 23, 20, 4, "#0b6e4f"); box(29, 34, 20, 4, "#0b6e4f"); box(29, 45, 14, 4, "#0b6e4f")
+                    } else if (kind === "duka") {
+                        box(0, 0, 72, 72, "#0b4f47")
+                        box(17, 33, 38, 28, "#fff4dc"); box(30, 44, 12, 17, "#0b4f47")
+                        for (var i = 0; i < 4; i++) {
+                            var col = i % 2 ? "#ffffff" : "#f28c28"
+                            box(14 + i * 11, 14, 11, 17, col); dot(19.5 + i * 11, 31, 5.5, col)
+                        }
+                    } else if (kind === "kikoba") {
+                        box(0, 0, 72, 72, "#2b1b5e")
+                        c.strokeStyle = "#ffffff"; c.lineWidth = 4
+                        c.beginPath(); c.moveTo(36, 20); c.lineTo(19, 50); c.lineTo(53, 50); c.closePath(); c.stroke()
+                        dot(36, 20, 11, "#ffc107"); dot(19, 50, 11, "#ffc107"); dot(53, 50, 11, "#ffc107")
+                    } else {
+                        box(0, 0, 72, 72, "#7ff0f0")
+                        c.strokeStyle = "#046a70"; c.lineWidth = 4; c.strokeRect(14, 22, 44, 27)
+                        box(24, 36, 6, 10, "#046a70"); box(34, 30, 6, 16, "#046a70"); box(44, 33, 6, 13, "#046a70")
+                        c.fillStyle = "#003c46"; c.textAlign = "center"; c.font = "bold 13px sans-serif"
+                        c.fillText(kind === "k4" ? "KIDATO" : "DARASA", 36, 16)
+                        c.fillText(kind === "k4" ? "CHA" : "LA", 20, 65)
+                        c.fillStyle = "#2e8b3a"; c.font = "bold 36px sans-serif"
+                        c.fillText(kind === "d7" ? "7" : "4", 52, 68)
+                    }
+                }
+
+                // 1: matokeo
+                Item {
+                    anchors.fill: parent
+                    opacity: magabeWebAd.slide === 0 ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 350 } }
+                    Text { x: 12; y: 17; text: "Magabe Lab"; color: "#8fd14f"; font.pixelSize: 14; font.bold: true }
+                    Text { x: 12; y: 40; text: "App za Kitanzania"; color: "#ffffff"; font.pixelSize: 16; font.bold: true }
+                    Text { x: 12; y: 66; text: "Elimu • Matokeo"; color: "#f7c948"; font.pixelSize: 11 }
+                    Row {
+                        x: 164; y: 30; spacing: 8
+                        Repeater {
+                            model: ["d7", "k4", "d4"]
+                            Canvas {
+                                property string kind: modelData
+                                width: 42; height: 42
+                                onPaint: magabeWebCard.paintIcon(getContext("2d"), kind, width, height)
+                            }
+                        }
+                    }
+                }
+
+                // 2: biashara
+                Item {
+                    anchors.fill: parent
+                    opacity: magabeWebAd.slide === 1 ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 350 } }
+                    Text { x: 12; y: 30; text: "Kwa biashara yako"; color: "#ffffff"; font.pixelSize: 15; font.bold: true }
+                    Text { x: 12; y: 56; text: "Duka • Madeni • Kikoba"; color: "#a5e6b4"; font.pixelSize: 11 }
+                    Row {
+                        x: 164; y: 30; spacing: 8
+                        Repeater {
+                            model: ["daftari", "duka", "kikoba"]
+                            Canvas {
+                                property string kind: modelData
+                                width: 42; height: 42
+                                onPaint: magabeWebCard.paintIcon(getContext("2d"), kind, width, height)
+                            }
+                        }
+                    }
+                }
+
+                // 3: tembelea
+                Item {
+                    anchors.fill: parent
+                    opacity: magabeWebAd.slide === 2 ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 350 } }
+                    Text { x: 14; y: 27; text: "App zetu zote"; color: "#ffffff"; font.pixelSize: 19; font.bold: true }
+                    Text { x: 14; y: 57; text: "magabelab-tz.web.app"; color: "#cfe3d6"; font.pixelSize: 11 }
+                    Rectangle {
+                        x: 188; y: 32; width: 118; height: 36; radius: 18; color: "#8fd14f"
+                        Text { anchors.centerIn: parent; text: "Tembelea sasa ›"; color: "#06200d"; font.pixelSize: 13; font.bold: true }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: Qt.openUrlExternally("https://magabelab-tz.web.app/")
+                }
+            }
+        }
+
         Repeater {
             model: root.extraMenu
 
