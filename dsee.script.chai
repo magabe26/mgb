@@ -2531,7 +2531,7 @@ def downloadComputedMainPages(url){
 
 def setupExtraMenu()
 {
-    var height = "1600";
+    var height = "1650";
     var app = "extra-menu.qml";
 	var path = generateAppRootFilePath(app);
     if(hasInternetAccess()){
