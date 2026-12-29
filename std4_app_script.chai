@@ -4776,7 +4776,7 @@ output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/re
 
 output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/magabelab-728x90.gif", "#openurl;https://magabelab-tz.web.app/", 1, 0.1, "middle");
   
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 0.8,0.16, "bottom");
+output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 1,0.12, "bottom");
 
 
 // output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/hide-navigation-buttons-3.gif", "#", 1,0.5, "bottom");
