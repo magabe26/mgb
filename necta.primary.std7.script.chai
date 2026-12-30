@@ -4280,6 +4280,8 @@ def beforeDisplayPSLEPage(string title, string url, string xml) {
    var output = xml;
    var w = 0.85;
 
+output = putAdsToPSLEPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/vyura-tangazo-300x250.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.vyura", 1, 0.4, "bottom");
+
 // output = putAdsToPSLEPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/form4.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.matokeo.ya.kidato.cha.nne", w, 0.16, "bottom");
 
  //  output = putAdsToPSLEPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/tangaza2.gif", "#showAdvertiseWithUsDialog", w, 0.40, "middle");
