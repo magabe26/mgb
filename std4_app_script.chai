@@ -1125,143 +1125,54 @@ def onOfflineVideoCommand(cmd, argv, argc) {
 //------------------
 //------------------
 
+// Kila mstari: [nukuu, mwandishi]
 global lifeQuotes = [
-
-"Make Africa’s Generation Achieve Beyond Expectations. (MAGABE)",
-
-  "A CONFIDENT PERSON AVOIDS TWO THINGS IN LIFE: IDLE GOSSIP AND PETTY CONFLICTS, CHOOSING INSTEAD TO CULTIVATE UNDERSTANDING AND FOSTER HARMONY",
-  "THE KEY IS TO KEEP COMPANY ONLY WITH PEOPLE WHO UPLIFT YOU, WHOSE PRESENCE CALLS FORTH YOUR BEST.",
-  "THE AIM OF THE WISE IS NOT TO SECURE PLEASURE BUT TO AVOID PAIN.",
-  "THE MISFORTUNE OF THE WISE IS BETTER THAN THE PROSPERITY OF THE FOOL.",
-  "WHAT IT LIES IN OUR POWER TO DO, IT LIES IN OUR POWER NOT TO DO.",
-  "COURAGE IS THE FIRST OF HUMAN QUALITIES BECAUSE IT IS THE QUALITY THAT GUARANTEES OTHERS.",
-  "NO ONE IS MORE HATED THAN HE WHO SPEAKS THE TRUTH.",
-  "BY DESIRING LITTLE, A POOR MAN MAKES HIMSELF RICH.",
-  "THE ONLY TRUE WISDOM IS IN KNOWING YOU KNOW NOTHINGS.",
-  "HE IS A MAN OF COURAGE WHO DOES NOT RUN AWAY BUT REMAINS AT HIS POST AND FIGHTS AGAINST THE ENEMY.",
-  "DO NOT CHASE AFTER HAPPINESS, IT IS ALWAYS IN YOU.",
-  "IN ANGER, WE SHOULD REFRAIN BOTH FROM SPEECH AND ACTION.",
-  "LET HIM THAT WOULD MOVE THE WORLD FIRST MOVE HIMSELF",
-  "A FOOL IS KNOWN BY HIS SPEECH, AND A WISE MAN BY SILENCE.",
-  "HE WHO LAUGHS AT HIMSELF NEVER RUNS OUT OF THINGS TO LAUGH AT.",
-  "IN OLD AGE, WE ALL REGRET NOT HAVING KILLED LAZINESS IN OURSELVES.",
-  "A WISE MAN SPEAKS BECAUSE HE HAS SOMETHING TO SAY, A FOOL BECAUSE HE HAS TO SAY SOMETHING.",
-  "MEN SHOULD STRIVE TO THINK MUCH AND KNOW LITTLE.",
-  "MANKIND IS MADE OF TWO KINDS OF PEOPLE: WISE PEOPLE WHO KNOW THEY`RE FOOLS, AND FOOLS WHO THINK THEY ARE WISE.",
-  "HE IS RICHEST WHO IS CONTENT WITH THE LEAST, FOR CONTENT IS THE WEALTH OF NATURE.",
-  "REST SATISFIED WITH DOING WELL, AND LEAVE OTHERS TO TALK OF YOU AS THEY PLEASE.",
-  "REALITY IS CREATED BY THE MIND, WE CAN CHANGE OUR REALITY BY CHANGING OUR MIND",
-  "EMPLOY YOUR TIME IN IMPROVING YOURSELF BY OTHER MEN`S WRITINGS, SO THAT YOU SHALL GAIN EASILY WHAT OTHERS HAVE LABORED HARD FOR.",
-  "THE OLDEST, SHORTEST WORDS -- `YES` AND `NO` ARE THOSE WHICH REQUIRE THE MOST THOUGHT.",
-  "MAN IS NOT WORRIED BY REAL PROBLEMS SO MUCH AS BY HIS IMAGINED ANXIETIES ABOUT REAL PROBLEMS.",
-  "SMALL-MINDED PEOPLE BLAME OTHERS. AVERAGE PEOPLE BLAME THEMSELVES. THE WISE SEE ALL BLAME AS FOOLISHNESS",
-  "SMART PEOPLE LEARN FROM EVERYTHING AND EVERYONE, AVERAGE PEOPLE FROM THEIR EXPERIENCES, STUPID PEOPLE ALREADY HAVE ALL THE ANSWERS.",
-  "STRONG MINDS DISCUSS IDEAS, AVERAGE MINDS DISCUSS EVENTS, WEAK MINDS DISCUSS PEOPLE.",
-
-"AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.",
-  
-  //Asha-Rose Migiro
-  "MORE AND MORE LEADERS AROUND THE WORLD ARE JOINING THE STRUGGLE. MORE AND MORE INDIVIDUALS UNDERSTAND THAT ANY ABUSE OF ANY WOMEN IS INTOLERABLE.",
-  
-  //Jakaya Kikwete
-  
-  "ROADS ARE THE BLOOD VESSELS OF THE ECONOMY.",
-  "AFRICA NEEDS ACCESS TO MARKETS.",
-  
-  //Benjamin Mkapa
-  "THERE IS A THOUGHT THAT POVERTY IS A PUBLIC POLICY FAILURE; POVERTY IS MAN-MADE BY ACTION AND NON ACTION; POVERTY CAN BE ELIMINATED.",
-  
-  //John Pombe Magufuli
-  "TUKO HAPA KWA AJILI YA KULINDA MASLAHI YA WATANZANIA. TUMECHEZEWA MNO.",
-
-  //President Samia Suluhu Hassan
-  "WE ARE NOT ENEMIES WITH ANYBODY. WE RESPECT THE VIEWS OF THOSE WE DO NOT AGREE WITH, EVEN AS WE CONTINUE TO DEFEND OURS AS A RESPONSIBILITY PASSED DOWN FROM OUR FOREFATHERS.",
-  "SUALA LA USALAMA BARABARANI HALINA BUDI KUPEWA UZITO MKUBWA NA KUWA AJENDA YA TAIFA. SUALA LA AJALI LINAMGUSA KILA MTU HALICHAGUI, NAOMBA MLIPE UZITO MKUBWA IWE AJENDA YA TAIFA",
-  "A WOMAN IS LIKE A TEA BAG; YOU CAN`T TELL HOW STRONG SHE IS UNTIL YOU PUT HER IN HOT WATER.",
-
-
-//Sheikh Abeid Amani Karume
-"MAPINDUZI YETU NDIO MKOMBOZI WA WANYONGE, TUYALINDE, TUYAENZI NA TUYADUMISHE.",
-
-  // Julius Nyerere
-  
-  "KUJIELIMISHA NI KUTAFUTA UKWELI WA MAMBO."
-
-  
-];
-
-global lifeQuotesAuthor = [
-
-"Fanya Kizazi cha Afrika Kufikia Mafanikio Zaidi ya Matarajio.",
-
-  "Epicurus",
-  "Epictetus",
-  "Aristotle",
-  "Epicurus",
-  "Aristotle",
-  "Aristotle",
-  "Plato",
-  "Democritus",
-  "Socrates",
-  "Socrates",
-  "Pythagoras",
-  "Pythagoras",
-  "Socrates",
-  "Pythagoras",
-  "Epictetus",
-  "Epicurus",
-  "Plato",
-  "Democritus",
-  "Socrates",
-  "Socrates",
-  "Pythagoras",
-  "Plato",
-  "Socrates",
-  "Pythagoras",
-  "Epictetus",
-  "Epictetus",
-  "Socrates",
-  "Socrates",
-
-"Dr. Edwin H. Land",
-  
+   ["Make Africa’s Generation Achieve Beyond Expectations. (MAGABE)", "Fanya Kizazi cha Afrika Kufikia Mafanikio Zaidi ya Matarajio."],
+   ["A CONFIDENT PERSON AVOIDS TWO THINGS IN LIFE: IDLE GOSSIP AND PETTY CONFLICTS, CHOOSING INSTEAD TO CULTIVATE UNDERSTANDING AND FOSTER HARMONY", "Epicurus"],
+   ["THE KEY IS TO KEEP COMPANY ONLY WITH PEOPLE WHO UPLIFT YOU, WHOSE PRESENCE CALLS FORTH YOUR BEST.", "Epictetus"],
+   ["THE AIM OF THE WISE IS NOT TO SECURE PLEASURE BUT TO AVOID PAIN.", "Aristotle"],
+   ["THE MISFORTUNE OF THE WISE IS BETTER THAN THE PROSPERITY OF THE FOOL.", "Epicurus"],
+   ["WHAT IT LIES IN OUR POWER TO DO, IT LIES IN OUR POWER NOT TO DO.", "Aristotle"],
+   ["COURAGE IS THE FIRST OF HUMAN QUALITIES BECAUSE IT IS THE QUALITY THAT GUARANTEES OTHERS.", "Aristotle"],
+   ["NO ONE IS MORE HATED THAN HE WHO SPEAKS THE TRUTH.", "Plato"],
+   ["BY DESIRING LITTLE, A POOR MAN MAKES HIMSELF RICH.", "Democritus"],
+   ["THE ONLY TRUE WISDOM IS IN KNOWING YOU KNOW NOTHING.", "Socrates"],
+   ["HE IS A MAN OF COURAGE WHO DOES NOT RUN AWAY BUT REMAINS AT HIS POST AND FIGHTS AGAINST THE ENEMY.", "Socrates"],
+   ["DO NOT CHASE AFTER HAPPINESS, IT IS ALWAYS IN YOU.", "Pythagoras"],
+   ["IN ANGER, WE SHOULD REFRAIN BOTH FROM SPEECH AND ACTION.", "Pythagoras"],
+   ["LET HIM THAT WOULD MOVE THE WORLD FIRST MOVE HIMSELF", "Socrates"],
+   ["A FOOL IS KNOWN BY HIS SPEECH, AND A WISE MAN BY SILENCE.", "Pythagoras"],
+   ["HE WHO LAUGHS AT HIMSELF NEVER RUNS OUT OF THINGS TO LAUGH AT.", "Epictetus"],
+   ["IN OLD AGE, WE ALL REGRET NOT HAVING KILLED LAZINESS IN OURSELVES.", "Epicurus"],
+   ["A WISE MAN SPEAKS BECAUSE HE HAS SOMETHING TO SAY, A FOOL BECAUSE HE HAS TO SAY SOMETHING.", "Plato"],
+   ["MEN SHOULD STRIVE TO THINK MUCH AND KNOW LITTLE.", "Democritus"],
+   ["MANKIND IS MADE OF TWO KINDS OF PEOPLE: WISE PEOPLE WHO KNOW THEY`RE FOOLS, AND FOOLS WHO THINK THEY ARE WISE.", "Socrates"],
+   ["HE IS RICHEST WHO IS CONTENT WITH THE LEAST, FOR CONTENT IS THE WEALTH OF NATURE.", "Socrates"],
+   ["REST SATISFIED WITH DOING WELL, AND LEAVE OTHERS TO TALK OF YOU AS THEY PLEASE.", "Pythagoras"],
+   ["REALITY IS CREATED BY THE MIND, WE CAN CHANGE OUR REALITY BY CHANGING OUR MIND", "Plato"],
+   ["EMPLOY YOUR TIME IN IMPROVING YOURSELF BY OTHER MEN`S WRITINGS, SO THAT YOU SHALL GAIN EASILY WHAT OTHERS HAVE LABORED HARD FOR.", "Socrates"],
+   ["THE OLDEST, SHORTEST WORDS -- `YES` AND `NO` ARE THOSE WHICH REQUIRE THE MOST THOUGHT.", "Pythagoras"],
+   ["MAN IS NOT WORRIED BY REAL PROBLEMS SO MUCH AS BY HIS IMAGINED ANXIETIES ABOUT REAL PROBLEMS.", "Epictetus"],
+   ["SMALL-MINDED PEOPLE BLAME OTHERS. AVERAGE PEOPLE BLAME THEMSELVES. THE WISE SEE ALL BLAME AS FOOLISHNESS", "Epictetus"],
+   ["SMART PEOPLE LEARN FROM EVERYTHING AND EVERYONE, AVERAGE PEOPLE FROM THEIR EXPERIENCES, STUPID PEOPLE ALREADY HAVE ALL THE ANSWERS.", "Socrates"],
+   ["STRONG MINDS DISCUSS IDEAS, AVERAGE MINDS DISCUSS EVENTS, WEAK MINDS DISCUSS PEOPLE.", "Socrates"],
+   ["AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.", "Dr. Edwin H. Land"],
 
    //Asha-Rose Migiro
-
-   "Dr. Asha-Rose Migiro",
+   ["MORE AND MORE LEADERS AROUND THE WORLD ARE JOINING THE STRUGGLE. MORE AND MORE INDIVIDUALS UNDERSTAND THAT ANY ABUSE OF ANY WOMEN IS INTOLERABLE.", "Dr. Asha-Rose Migiro"],
 
    //Jakaya Kikwete
-
-   "Dr. Jakaya Kikwete",
-   "Dr. Jakaya Kikwete",
+   ["ROADS ARE THE BLOOD VESSELS OF THE ECONOMY.", "Dr. Jakaya Kikwete"],
+   ["AFRICA NEEDS ACCESS TO MARKETS.", "Dr. Jakaya Kikwete"],
 
    //Benjamin Mkapa
-   "Dr. Benjamin William Mkapa",
-
-   //John Pombe Magufuli
-   "Dr. John Pombe Magufuli",
-   
-
-   //President Samia Suluhu Hassan
-
-   "Dr. Samia Suluhu Hassan <font color='gray'>[President Of United Republic Of Tanzania]</font>",
-   "Dr. Samia Suluhu Hassan <font color='gray'>[Rais Wa Tanzania]</font>",
-   "Dr. Samia Suluhu Hassan <font color='gray'>[President Of United Republic Of Tanzania]</font>",
-
-//Sheikh Abeid Amani Karume
-"<font color='blue'>Sheikh</font> <font color='cyan'>Abeid Amani Karume</font><font color='gray'>[Rais wa kwanza wa Zanzibar]</font>",
-
-
-   // Julius Nyerere
-   "<font color='blue'>Mwalimu</font> <font color='cyan'>Julius Kambarage Nyerere</font><font color='gray'>[Baba Wa Taifa La Tanzania]</font>"
-   
-
+   ["THERE IS A THOUGHT THAT POVERTY IS A PUBLIC POLICY FAILURE; POVERTY IS MAN-MADE BY ACTION AND NON ACTION; POVERTY CAN BE ELIMINATED.", "Dr. Benjamin William Mkapa"]
 ];
 
 global LIFE_QUOTE_REQUESTCODE = 1002023;
 
 def showLifeQuote(){
-  if(lifeQuotes.size()  == lifeQuotesAuthor.size()){
+  if (!lifeQuotes.empty()){
      var key = "CurrentLifeQuote";
      var len = lifeQuotes.size();
      var indexStr = getData(key);
@@ -1274,10 +1185,10 @@ def showLifeQuote(){
 	    index = len - 1;
 	 }
 	 
-	 showCustomDialogAfterXMillis(LIFE_QUOTE_REQUESTCODE, "fa::bell", "<br><font color='white'>NUKUU</font>", "<br><font color='cyan'>("+ to_string(index + 1) + ")&nbsp;</font>" +lifeQuotes[index] + "<br><i><u><font color='cyan'>" + lifeQuotesAuthor[index] + "</u></i></font><br><br><font color='yellow'>[Hiari]</font>&nbsp;Weka namba ya nukuu, mfano:- " + to_string(lifeQuotes.size()), "Nyingine", "Funga", "#", 0.9, 0.6, true,600);	 
+	 showCustomDialogAfterXMillis(LIFE_QUOTE_REQUESTCODE, "fa::bell", "<br><font color='white'>NUKUU</font>", "<br><font color='cyan'>("+ to_string(index + 1) + ")&nbsp;</font>" +lifeQuotes[index][0] + "<br><i><u><font color='cyan'>" + lifeQuotes[index][1] + "</font></u></i><br><br><font color='yellow'>[Hiari]</font>&nbsp;Weka namba ya nukuu, mfano:- " + to_string(lifeQuotes.size()), "Nyingine", "Funga", "#", 0.9, 0.6, true,600);	 
 	 saveOrUpdateData(key,to_string(index - 1));
   }else{
-     log("ERROR: LIFE QUOTES LENGTH DOES NOT MARCH , lifeQuotes = " + to_string(lifeQuotes.size()) + ", lifeQuotesAuthor = " + to_string(lifeQuotesAuthor.size()));
+     log("ERROR: Hakuna nukuu");
   }
 }
 
@@ -2947,135 +2858,8 @@ def getUserFlag() {
 }
 
 //----------------
-//----------HollydayAds--------------
-global ENABLE_HOLLYDAY_AD = true;
-global HOLLYDAY_IMG_1 = "dr-samia1.png";
-global HOLLYDAY_IMG_2 = "dr-samia2.png";
-
-def getHollydayAdFlag(){
-   var flag = getData("HollydayAdFlag");
-   return flag.isEmpty() ? 0 : to_int(flag);
-}
-
-def onShowHolidayAdCommand(cmd, argv, argc) {
-   if(!ENABLE_HOLLYDAY_AD){
-    return;
-   }
-   if (cmd.equals("donateMoney", false) || cmd.equals("changiaPesa", false)) {
-       var flag = getHollydayAdFlag();
-       saveOrUpdateData("HollydayAdFlag", flag == 0 ? "1" : "0");
-	   requestMenuPage();
-   }
-}
-
-def getMenuHolidayAd(string output){
-  if(!ENABLE_HOLLYDAY_AD){
-    return output;
-  }
-  var img = getHollydayAdFlag() == 0 ? HOLLYDAY_IMG_1 : HOLLYDAY_IMG_2  ;
-  return putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/".append(img), "#donateMoney;", 1, 0.6, "bottom");
-}
 
 //------------------
-//---------Credbo---------
-global CREDBO_DIALOG_REQUEST_CODE = 12112023;
-global CONTACT_CREDBO_DIALOG_REQUEST_CODE = 220231119;
-global CREDBO_AD_URL = "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/Credbo/Ad.txt";
-global CREDBO_EMAIL = "contact@credbo.com";
-global CREDBO_PHONE = "+255 712 611 544";
-global CREDBO_PHONE_OWNER = "WILFRED WILLIAM (Credbo Company Manager)";
-global CREDBO_PHONE2 = "+255 786 670 537";
-
-def getCredboAd(){
-    var key = "CREDBO_AD";
-    var ad = get(CREDBO_AD_URL);
-	if(!ad.isEmpty()){
-	   saveOrUpdateData(key,ad);
-	}else{
-	   ad = getData(key);
-	}
-	return ad;
-}
-
-def recordCustomerVisit(string method){
-     if(method.equals("sms",false)){
-	     get("https://iplogger.com/1XNea7.gif");
-	 }else if(method.equals("tel",false)){
-	     get("https://iplogger.com/1X2ra7.gif");
-	 }else if(method.equals("email",false)){
-	     get("https://iplogger.com/1X3ra7.gif");
-	 }else if(method.equals("whatsapp",false)){
-	     get("https://iplogger.com/1X4ra7.gif");
-	 }else if(method.equals("website",false)){
-	     get("https://iplogger.com/1X5ra7.gif");
-	 }else if(method.equals("dialog",false)){
-	    get("https://iplogger.com/1X7ra7.gif");
-	 }
-}
-
-def getCredboContactDetails() {
-	return "Website:<font color='#58ACFA'> https://credbo.com</font> <br>Email:<font color='#40FF00'> contact@credbo.com</font> <br>Mobile(s):<font color='cyan'>" + CREDBO_PHONE + " / " + CREDBO_PHONE2 + " </font><br>P.O BOX <font color='white'>10167 Mwanza, Tanzania.</font>";
-}
-
-def getCredboInfo(){
-   return "Empowering Your Success Across Materials, Branding, Bulk SMS, Domain & Hosting, and Software Development.<br>Credbo Company Limited , Your One-Stop Solution for Excellence.";
-}
-
-def onContactCredboCommand(cmd, argv, argc) {
-   if (cmd.equals("contactCredbo", false)) {
-        if (argc >= 1) {
-         var url = argv[0];
-		 var i = url.indexOf(":",0,false);
-		 if(i != -1){
-		  openPage(url);
-		  var method = url.left(i).trim();
-		  recordCustomerVisit(method);
-		  return;
-		 }
-       }
-	   var ad = getCredboAd();
-	   var height = 0.92;
-	   if(ad.isEmpty()){
-	      height = 0.4;
-		  ad = getCredboInfo() + "<br><br>" + getCredboContactDetails();
-	   }
-	   showCustomDialogAfterXMillis(CONTACT_CREDBO_DIALOG_REQUEST_CODE, "fa::star", "Credbo Company Limited", ad, "<font color='#40FF00'>WhatsApp Us</font>", "<font color='white'>Call Us</font>", "#", 0.98, height, false, 600);
-   }
-}
-
-def onContactCredboDialogClosed(int requestCode, string pressedButton, string answer) {
-   if (requestCode == CONTACT_CREDBO_DIALOG_REQUEST_CODE) {
-      if (pressedButton == "yes") {
-	      onUrlVisited("#contactCredbo;https://wa.me/" + CREDBO_PHONE);
-		  showToastMessage("WhatsApp : " + CREDBO_PHONE + "\n"+ CREDBO_PHONE_OWNER);
-      } else {
-	      onUrlVisited("#contactCredbo;tel:/" + CREDBO_PHONE);
-          showToastMessage("Call : " + CREDBO_PHONE + "\n"+ CREDBO_PHONE_OWNER);
-      }
-   }
-}
-
-def onShowCredboAdCommand(cmd, argv, argc) {
-   if (cmd.equals("showCredboAd", false)) {
-        var ad = getCredboAd();
-		if(ad.isEmpty()){
-		   openPage("sms:/".append(CREDBO_PHONE));
-		   recordCustomerVisit("sms");
-		}else{
-		   requestCustomDialog(CREDBO_DIALOG_REQUEST_CODE, "fa::star", "Credbo Company Limited", ad, "<font color='white'>Call Us</font>", "Close", "#", 0.98, 0.85, false);
-		   recordCustomerVisit("dialog");
-		}
-   }
-}
-
-def onCredboAdDialogClosed(int requestCode, string pressedButton, string answer) {
-   if (requestCode == CREDBO_DIALOG_REQUEST_CODE) {
-      if (pressedButton == "yes") {
-	      onUrlVisited("#contactCredbo;tel:/" + CREDBO_PHONE);
-		  showToastMessage("Call : " + CREDBO_PHONE + "\n"+ CREDBO_PHONE_OWNER);
-      } 
-   }
-}
 
 //------------------
 def filterHtmlForYear2022AndAbove(string html) {
@@ -4152,12 +3936,9 @@ onChangeLoadingIndictorCommand(cmd, argv, argc);
 onAddPointsCommand(cmd, argv, argc);
 onEmailUsCommand(cmd, argv, argc);
 onOpenURLCommand(cmd, argv, argc);
-//onContactCredboCommand(cmd, argv, argc);
-   //onShowCredboAdCommand(cmd, argv, argc);
 onShowSystemResetDialogCommand(cmd, argv, argc);
 // onShowNectaInfoCommand(cmd, argv, argc);
 onShowMamboDialogCommand(cmd, argv, argc);
-onShowHolidayAdCommand(cmd, argv, argc);
 onSaveAndPlayVideoAdCommand(cmd, argv, argc);
 onShowGoogleAdCommand(cmd, argv, argc);
 onUtaliiAppCommand(cmd, argv, argc);
@@ -4499,8 +4280,6 @@ def onCustomDialogClosed(int requestCode, string pressedButton, string answer) {
 onLifeQuoteDialogClosed(requestCode,pressedButton,answer);
 onChangeLoadingIndictorDialogClosed(requestCode, pressedButton, answer);
 onAccessPointsDialogClosed(requestCode, pressedButton, answer);
-onContactCredboDialogClosed(requestCode, pressedButton, answer);
-         onCredboAdDialogClosed(requestCode, pressedButton, answer);
 onSystemResetDialogClosed(requestCode, pressedButton, answer);
 onDownloadFailedMessageDialogClosed(requestCode, pressedButton, answer);
 
@@ -4770,7 +4549,6 @@ def beforeDisplayMenuPage(string xml) {
 
 
  
-//output = getMenuHolidayAd(output);
 
 output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/Ads/sikukuu-2027-maridadi.gif", "#", 1, 0.6, "top");
 
