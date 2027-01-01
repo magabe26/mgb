@@ -616,38 +616,27 @@ def onShowLoadingIndicatorTimeOut(int timerCode) {
 }
 
 global CHANGE_LOADING_INDICATOR_REQUEST_CODE = 13062023;
+// Kila mstari: [jina, faili la gif]
 global loadingIndicators = [
-   "Kiashiria 0",
-   "Kiashiria 1",
-   "Kiashiria 2",
-   "Kiashiria 3",
-   "Kiashiria 4",
-   "Tafadhali Subiri",
-   "Kiashiria 6",
-   "Kiashiria 7",
-   "Kiashiria 8"
+   ["Kiashiria 0", ""],
+   ["Kiashiria 1", "loader2.gif"],
+   ["Kiashiria 2", "loader3.gif"],
+   ["Kiashiria 3", "loader4.gif"],
+   ["Kiashiria 4", "loader5.gif"],
+   ["Tafadhali Subiri", "TafadhaliSubiri.gif"],
+   ["Kiashiria 6", "loader6.gif"],
+   ["Kiashiria 7", "loader7.gif"],
+   ["Kiashiria 8", "loader8.gif"]
 ];
 
 global loadingIndicatorsBaseURL = "https://raw.githubusercontent.com/magabe26/mgb/master/";
-global loadingIndicatorsUrls = [
-   "",
-   "loader2.gif",
-   "loader3.gif",
-   "loader4.gif",
-   "loader5.gif",
-   "TafadhaliSubiri.gif",
-   "loader6.gif",
-   "loader7.gif",
-   "loader8.gif"
-
-];
 
 def onChangeLoadingIndictorCommand(cmd, argv, argc) {
    if (cmd.equals("changeLoadingIndicator", false) || cmd.contains("Upakiaji", false)) {
-      if (loadingIndicators.size() == loadingIndicatorsUrls.size()) {
+      if (!loadingIndicators.empty()) {
          var options = "";
          for (var i = 0; i < loadingIndicators.size(); ++i) {
-            options = options.append("&nbsp;&nbsp;&nbsp;<font color='#71f090'>" + to_string(i) + "</font> : ").append("<font color='white'>" + loadingIndicators[i] + "</font><br>");
+            options = options.append("&nbsp;&nbsp;&nbsp;<font color='#71f090'>" + to_string(i) + "</font> : ").append("<font color='white'>" + loadingIndicators[i][0] + "</font><br>");
          }
          if (cmd.contains("Upakiaji", false)) {
             showCustomDialogAfterXMillis(CHANGE_LOADING_INDICATOR_REQUEST_CODE, "fa::cogs", "<font color='#71f090'>BADILISHA KIASHIRIA CHA UPAKIAJI</font>", "<br><font color='#71f090'>Viashiria vya upakiaji vilivyopo:-<br>" + options + "<br><font color='#10dee6'>Chagua: </font> <font color='white'>Weka namba ya kiashiria</font>", "Badilisha", "Funga", "#", 0.8, 0.6, true, 500);
@@ -655,7 +644,7 @@ def onChangeLoadingIndictorCommand(cmd, argv, argc) {
             requestCustomDialog(CHANGE_LOADING_INDICATOR_REQUEST_CODE, "fa::cogs", "<font color='#71f090'>BADILISHA KIASHIRIA CHA UPAKIAJI</font>", "<br><font color='#71f090'>Viashiria vya upakiaji vilivyopo:-<br>" + options + "<br><font color='#10dee6'>Chagua: </font> <font color='white'>Weka namba ya kiashiria</font>", "Badilisha", "Funga", "#", 0.8, 0.6, true);
          }
       } else {
-         log("onChangeLoadingIndictorCommand Error: Size does not match, LoadingIndicators = " + to_string(loadingIndicators.size()) + ", LoadingIndicatorsUrls = " + to_string(loadingIndicatorsUrls.size()));
+         log("onChangeLoadingIndictorCommand Error: Hakuna viashiria");
       }
    }
 }
@@ -690,12 +679,12 @@ def onChangeLoadingIndictorDialogClosed(int requestCode, string pressedButton, s
          if (no == 0) {
             setDefaultLoadingImage();
          } else {
-            url = loadingIndicatorsBaseURL + loadingIndicatorsUrls[no];
+            url = loadingIndicatorsBaseURL + loadingIndicators[no][1];
             setLoadingImage(url);
          }
          showPreview(no, url, fun[no]() {
 
-            showOperationSuccessDialog("Kiashiria cha upakiaji sasa ni: <font color='#71f090'>" + loadingIndicators[no] + "</font>");
+            showOperationSuccessDialog("Kiashiria cha upakiaji sasa ni: <font color='#71f090'>" + loadingIndicators[no][0] + "</font>");
 
 onUrlVisited("#showGoogleAd");
 
@@ -1120,17 +1109,7 @@ global lifeQuotes = [
    ["SMALL-MINDED PEOPLE BLAME OTHERS. AVERAGE PEOPLE BLAME THEMSELVES. THE WISE SEE ALL BLAME AS FOOLISHNESS", "Epictetus"],
    ["SMART PEOPLE LEARN FROM EVERYTHING AND EVERYONE, AVERAGE PEOPLE FROM THEIR EXPERIENCES, STUPID PEOPLE ALREADY HAVE ALL THE ANSWERS.", "Socrates"],
    ["STRONG MINDS DISCUSS IDEAS, AVERAGE MINDS DISCUSS EVENTS, WEAK MINDS DISCUSS PEOPLE.", "Socrates"],
-   ["AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.", "Dr. Edwin H Land"],
-
-   //Asha-Rose Migiro
-   ["MORE AND MORE LEADERS AROUND THE WORLD ARE JOINING THE STRUGGLE. MORE AND MORE INDIVIDUALS UNDERSTAND THAT ANY ABUSE OF ANY WOMEN IS INTOLERABLE.", "Dr. Asha-Rose Migiro"],
-
-   //Jakaya Kikwete
-   ["ROADS ARE THE BLOOD VESSELS OF THE ECONOMY.", "Dr. Jakaya Kikwete"],
-   ["AFRICA NEEDS ACCESS TO MARKETS.", "Dr. Jakaya Kikwete"],
-
-   //Benjamin Mkapa
-   ["THERE IS A THOUGHT THAT POVERTY IS A PUBLIC POLICY FAILURE; POVERTY IS MAN-MADE BY ACTION AND NON ACTION; POVERTY CAN BE ELIMINATED.", "Dr. Benjamin William Mkapa"]
+   ["AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.", "Dr. Edwin H Land"]
 ];
 
 global LIFE_QUOTE_REQUESTCODE = 1002023;
@@ -1658,37 +1637,6 @@ def onSystemResetDialogClosed(int requestCode, string pressedButton, string answ
 }
 
 /*---------------------------------*/
-//----------NECTA INFO--------
-
-def getNectaInfo() { return "";
-   var pageUrl = "https://necta.go.tz/"
-   return stripTag(html_tag("marquee").firstStringMatch(get(pageUrl), 0), "marquee").trim();
-}
-
-def showNectaInfo(string info) {
-   if (info.isEmpty()) {
-      info = "HAKUNA TAARIFA YEYOTE ILIYOTOLEWA";
-   }
-   info = "<font color='cyan'>".append(info).append("</font>");
-   requestCustomDialog(411, "fa::bullhorn", "<br> <font color='yellow'>TAARIFA KUTOKA NECTA</font>", info, "sawa", "", "#", 0.98, 0.5, false);
-}
-
-def showNectaInfoOrLifeQuote() {
-   var info = getNectaInfo();
-   if (!info.isEmpty()) {
-      showNectaInfo(info);
-   } else {
-      showLifeQuote();
-   }
-}
-
-def onShowNectaInfoCommand(cmd, argv, argc) {
-   if (cmd.equals("showNectaInfo", false)) {
-      showLoadingIndicator();
-      showNectaInfo(getNectaInfo());
-      hideLoadingIndicator();
-   }
-}
 //------------------ 
 
 global _clickCountImageDialog = 0;
@@ -2136,142 +2084,8 @@ def openApp(qml){
   requestCustomPage(url,"");
 }
 
-
-
-def getUtaliiImages(){
-   return  [
-        "arusha_np.jpg",
-		"mahale.jpg",
-		"ngorongoro.jpg",
-		"serengeti.jpg",
-		"zanzibar_st2.jpg",
-        "mayunga.jpeg", 
-        "manyara.jpg",
-		"nyerere.jpg",   
-		"tarangire.jpg",
-        "katavi.jpg", 
-        "meru.jpg", 
-	    "olduvai.jpg", 
-	    "udzungwa.jpg",
-        "kilimanjaro.jpg",  
-        "mikumi.jpg", 
-        "pemba.jpg",   
-        "usambara.jpg",
-        "mafia_island.jpg", 
-        "natron.jpg",  
-        "ruaha.jpg",  
-        "victoria.jpg",
-		
-		"kigoma.jpg",
-		"saadani.jpg",
-		"amboni_caves.jpg",
-		"rubondo.jpg",
-		"kitulo.jpg",
-		"kolo_rock_paintings.jpg",
-		"bagamoyo.jpg",
-		"selous.jpg",
-		"mkomazi.jpg",
-"travel.png",
-
-"wanyama-tz-3.png",
-"wanyama-tz-3-b.png",
-		"TZmap.png",
-
-"matema.jpeg",
-"rubya.jpeg",
-"kizimkazi-d.jpeg",
-"livingstones-tabora.jpg",
-"nyerere.jpeg",
-"kondoa.jpg",
-
-
-"kalambo.jpeg",
-"Materuni.jpg",
-"sanje.jpg",
-"marangu.jpeg"
-		
-  ];
-}
-
-def downloadMissingUtaliiImages(){
-
-  showLoadingIndicator();
-  
-  var images = getUtaliiImages();
-  for(var i = 0; i < images.size(); ++i){
-      var img = images[i];
-      var path = generateAppRootFilePath(img);
-	  if(!fileExists(path)){
-	  	   var url = "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/tztourism/images/".append(img);
-		   if (saveFile(url, path)) {
-			log("Utalii image saved: ".append(img));
-		  }else{
-			log("Filed to save utalii image:  ".append(img));
-		  }
-	  }
-  }
-  
-  hideLoadingIndicator();
-
-}
-
-
-def downloadUtaliiApp()
-{
-  showToastMessage("Installing Utalii extension ...");
-      
-  downloadMissingUtaliiImages();
-  log("All Utalii image saved");
-  
-  showLoadingIndicator();
-
-  var app = "tztourism.qml";
-  var path = generateAppRootFilePath(app);
-  var url = "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/tztourism/".append(app);
-  if (saveFile(url, path)) {
-	log("Utalii app saved: ".append(app));
-	saveOrUpdateData("UTALII_APP_SAVED","1");
-	var flagName = "tzflag.gif";
-	var flag = generateAppRootFilePath(flagName);
-	if(!fileExists(flag)){
-	   var flagUrl = "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/".append(flagName);
-	   saveFile(flagUrl, flag);
-	   log("TZ Flag saved");
-	}
-	openApp(app);
-  }else{
-	log("Filed to save utalii app:  ".append(app));
-  }
-  
-  hideLoadingIndicator();
-
-}
-
-
-def downloadOrOpenUtaliiApp()
-{
-  if(getData("UTALII_APP_SAVED").simplified() != "1"){
-    downloadUtaliiApp();
-  }else{
-    var app = "tztourism.qml";
-	var path = generateAppRootFilePath(app);
-    if(hasInternetAccess()){
-showToastMessage("Tafadhali subiri.");
-downloadMissingUtaliiImages();
-	   deleteFile(path);
-	   var url = "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/tztourism/".append(app);
-	   saveFile(url, path);
-	}
-	if(fileExists(path)){
-	   openApp(app);
-	}
-  }
-}
-
-
 def onUtaliiAppCommand(cmd, argv, argc) {
    if (cmd.equals("UtaliiApp", false)) {
-        //downloadOrOpenUtaliiApp(); //old method	  
         //PRI
 	   onUrlVisited("#openApp;tztourism.qml;https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/tztourism/;Tafadhali subiri!;dependencies.txt;https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/tztourism/images/;1;1;1;100;");
 
@@ -2570,8 +2384,8 @@ def onExecuteCommand(cmd, argv, argc) {
    onEmailUsCommand(cmd, argv, argc);
    onOpenURLCommand(cmd, argv, argc);
 onShowSystemResetDialogCommand(cmd, argv, argc);
-// onShowNectaInfoCommand(cmd, argv, argc);
 onShowMamboDialogCommand(cmd, argv, argc);
+onShowHolidayAdCommand(cmd, argv, argc);
 onSaveAndPlayVideoAdCommand(cmd, argv, argc);
 onShowGoogleAdCommand(cmd, argv, argc);
 onUtaliiAppCommand(cmd, argv, argc);
@@ -2607,6 +2421,36 @@ global LATEST_APP_VERSION_NAME = "5.2"; //Always change this this on every App r
 global WIN64_DOWLOAD_URL = "https://www.mediafire.com/file/zqzc6w4hcu2ig1y/Matokeo+La7+v4.2+WinX64+Installer.exe/file";
 global DOWNLOAD_UPDATE_REQUESTCODE = 201;
 
+//----------HollydayAds--------------
+global ENABLE_HOLLYDAY_AD = true;
+global HOLLYDAY_IMG_1 = "holiday1.png";
+global HOLLYDAY_IMG_2 = "holiday2.png";
+
+def getHollydayAdFlag(){
+   var flag = getData("HollydayAdFlag");
+   return flag.isEmpty() ? 0 : to_int(flag);
+}
+
+def onShowHolidayAdCommand(cmd, argv, argc) {
+   if(!ENABLE_HOLLYDAY_AD){
+    return;
+   }
+   if (cmd.equals("donateMoney", false) || cmd.equals("changiaPesa", false)) {
+       var flag = getHollydayAdFlag();
+       saveOrUpdateData("HollydayAdFlag", flag == 0 ? "1" : "0");
+	   requestMenuPage();
+   }
+}
+
+def getMenuHolidayAd(string output){
+  if(!ENABLE_HOLLYDAY_AD){
+    return output;
+  }
+  var img = getHollydayAdFlag() == 0 ? HOLLYDAY_IMG_1 : HOLLYDAY_IMG_2  ;
+  return putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/".append(img), "#donateMoney;", 1, 0.6, "bottom");
+}
+
+//------------------
 def requestDownloadUpdateDialog(string description, string url) {
    requestCustomDialog(DOWNLOAD_UPDATE_REQUESTCODE, "fa::download", "Pakua toleo jipya!!", description, "Pakua", "Funga App", url, 0.8, 0.3, false);
 }
@@ -2620,7 +2464,6 @@ def downloadUpdate() {
       var message = "Toleo jipya la aplikesheni hii ambalo ni ".append(LATEST_APP_VERSION_NAME).append(" limeshatoka. Sasisha sasa ili kupata huduma bora.");
       requestDownloadUpdateDialog(message, url);
    } else {
-     // showNectaInfoOrLifeQuote();
    }
 }
 
@@ -2647,755 +2490,16 @@ def getUserCountryCode() {
    return code;
 }
 
+global FLAG_LETTERS = ["🇦", "🇧", "🇨", "🇩", "🇪", "🇫", "🇬", "🇭", "🇮", "🇯", "🇰", "🇱", "🇲", "🇳", "🇴", "🇵", "🇶", "🇷", "🇸", "🇹", "🇺", "🇻", "🇼", "🇽", "🇾", "🇿"];
+global FLAG_CODES = " AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ";
+
 def getFlag(string code) {
-   if (code.equals("AD", false)) {
-      return "🇦🇩";
-   }
-   if (code.equals("AE", false)) {
-      return "🇦🇪";
-   }
-   if (code.equals("AF", false)) {
-      return "🇦🇫";
-   }
-   if (code.equals("AG", false)) {
-      return "🇦🇬";
-   }
-   if (code.equals("AI", false)) {
-      return "🇦🇮";
-   }
-   if (code.equals("AL", false)) {
-      return "🇦🇱";
-   }
-   if (code.equals("AM", false)) {
-      return "🇦🇲";
-   }
-   if (code.equals("AO", false)) {
-      return "🇦🇴";
-   }
-   if (code.equals("AQ", false)) {
-      return "🇦🇶";
-   }
-   if (code.equals("AR", false)) {
-      return "🇦🇷";
-   }
-   if (code.equals("AS", false)) {
-      return "🇦🇸";
-   }
-   if (code.equals("AT", false)) {
-      return "🇦🇹";
-   }
-   if (code.equals("AU", false)) {
-      return "🇦🇺";
-   }
-   if (code.equals("AW", false)) {
-      return "🇦🇼";
-   }
-   if (code.equals("AX", false)) {
-      return "🇦🇽";
-   }
-   if (code.equals("AZ", false)) {
-      return "🇦🇿";
-   }
-   if (code.equals("BA", false)) {
-      return "🇧🇦";
-   }
-   if (code.equals("BB", false)) {
-      return "🇧🇧";
-   }
-   if (code.equals("BD", false)) {
-      return "🇧🇩";
-   }
-   if (code.equals("BE", false)) {
-      return "🇧🇪";
-   }
-   if (code.equals("BF", false)) {
-      return "🇧🇫";
-   }
-   if (code.equals("BG", false)) {
-      return "🇧🇬";
-   }
-   if (code.equals("BH", false)) {
-      return "🇧🇭";
-   }
-   if (code.equals("BI", false)) {
-      return "🇧🇮";
-   }
-   if (code.equals("BJ", false)) {
-      return "🇧🇯";
-   }
-   if (code.equals("BL", false)) {
-      return "🇧🇱";
-   }
-   if (code.equals("BM", false)) {
-      return "🇧🇲";
-   }
-   if (code.equals("BN", false)) {
-      return "🇧🇳";
-   }
-   if (code.equals("BO", false)) {
-      return "🇧🇴";
-   }
-   if (code.equals("BQ", false)) {
-      return "🇧🇶";
-   }
-   if (code.equals("BR", false)) {
-      return "🇧🇷";
-   }
-   if (code.equals("BS", false)) {
-      return "🇧🇸";
-   }
-   if (code.equals("BT", false)) {
-      return "🇧🇹";
-   }
-   if (code.equals("BV", false)) {
-      return "🇧🇻";
-   }
-   if (code.equals("BW", false)) {
-      return "🇧🇼";
-   }
-   if (code.equals("BY", false)) {
-      return "🇧🇾";
-   }
-   if (code.equals("BZ", false)) {
-      return "🇧🇿";
-   }
-   if (code.equals("CA", false)) {
-      return "🇨🇦";
-   }
-   if (code.equals("CC", false)) {
-      return "🇨🇨";
-   }
-   if (code.equals("CD", false)) {
-      return "🇨🇩";
-   }
-   if (code.equals("CF", false)) {
-      return "🇨🇫";
-   }
-   if (code.equals("CG", false)) {
-      return "🇨🇬";
-   }
-   if (code.equals("CH", false)) {
-      return "🇨🇭";
-   }
-   if (code.equals("CI", false)) {
-      return "🇨🇮";
-   }
-   if (code.equals("CK", false)) {
-      return "🇨🇰";
-   }
-   if (code.equals("CL", false)) {
-      return "🇨🇱";
-   }
-   if (code.equals("CM", false)) {
-      return "🇨🇲";
-   }
-   if (code.equals("CN", false)) {
-      return "🇨🇳";
-   }
-   if (code.equals("CO", false)) {
-      return "🇨🇴";
-   }
-   if (code.equals("CR", false)) {
-      return "🇨🇷";
-   }
-   if (code.equals("CU", false)) {
-      return "🇨🇺";
-   }
-   if (code.equals("CV", false)) {
-      return "🇨🇻";
-   }
-   if (code.equals("CW", false)) {
-      return "🇨🇼";
-   }
-   if (code.equals("CX", false)) {
-      return "🇨🇽";
-   }
-   if (code.equals("CY", false)) {
-      return "🇨🇾";
-   }
-   if (code.equals("CZ", false)) {
-      return "🇨🇿";
-   }
-   if (code.equals("DE", false)) {
-      return "🇩🇪";
-   }
-   if (code.equals("DJ", false)) {
-      return "🇩🇯";
-   }
-   if (code.equals("DK", false)) {
-      return "🇩🇰";
-   }
-   if (code.equals("DM", false)) {
-      return "🇩🇲";
-   }
-   if (code.equals("DO", false)) {
-      return "🇩🇴";
-   }
-   if (code.equals("DZ", false)) {
-      return "🇩🇿";
-   }
-   if (code.equals("EC", false)) {
-      return "🇪🇨";
-   }
-   if (code.equals("EE", false)) {
-      return "🇪🇪";
-   }
-   if (code.equals("EG", false)) {
-      return "🇪🇬";
-   }
-   if (code.equals("EH", false)) {
-      return "🇪🇭";
-   }
-   if (code.equals("ER", false)) {
-      return "🇪🇷";
-   }
-   if (code.equals("ES", false)) {
-      return "🇪🇸";
-   }
-   if (code.equals("ET", false)) {
-      return "🇪🇹";
-   }
-   if (code.equals("FI", false)) {
-      return "🇫🇮";
-   }
-   if (code.equals("FJ", false)) {
-      return "🇫🇯";
-   }
-   if (code.equals("FK", false)) {
-      return "🇫🇰";
-   }
-   if (code.equals("FM", false)) {
-      return "🇫🇲";
-   }
-   if (code.equals("FO", false)) {
-      return "🇫🇴";
-   }
-   if (code.equals("FR", false)) {
-      return "🇫🇷";
-   }
-   if (code.equals("GA", false)) {
-      return "🇬🇦";
-   }
-   if (code.equals("GB", false)) {
-      return "🇬🇧";
-   }
-   if (code.equals("GD", false)) {
-      return "🇬🇩";
-   }
-   if (code.equals("GE", false)) {
-      return "🇬🇪";
-   }
-   if (code.equals("GF", false)) {
-      return "🇬🇫";
-   }
-   if (code.equals("GG", false)) {
-      return "🇬🇬";
-   }
-   if (code.equals("GH", false)) {
-      return "🇬🇭";
-   }
-   if (code.equals("GI", false)) {
-      return "🇬🇮";
-   }
-   if (code.equals("GL", false)) {
-      return "🇬🇱";
-   }
-   if (code.equals("GM", false)) {
-      return "🇬🇲";
-   }
-   if (code.equals("GN", false)) {
-      return "🇬🇳";
-   }
-   if (code.equals("GP", false)) {
-      return "🇬🇵";
-   }
-   if (code.equals("GQ", false)) {
-      return "🇬🇶";
-   }
-   if (code.equals("GR", false)) {
-      return "🇬🇷";
-   }
-   if (code.equals("GS", false)) {
-      return "🇬🇸";
-   }
-   if (code.equals("GT", false)) {
-      return "🇬🇹";
-   }
-   if (code.equals("GU", false)) {
-      return "🇬🇺";
-   }
-   if (code.equals("GW", false)) {
-      return "🇬🇼";
-   }
-   if (code.equals("GY", false)) {
-      return "🇬🇾";
-   }
-   if (code.equals("HK", false)) {
-      return "🇭🇰";
-   }
-   if (code.equals("HM", false)) {
-      return "🇭🇲";
-   }
-   if (code.equals("HN", false)) {
-      return "🇭🇳";
-   }
-   if (code.equals("HR", false)) {
-      return "🇭🇷";
-   }
-   if (code.equals("HT", false)) {
-      return "🇭🇹";
-   }
-   if (code.equals("HU", false)) {
-      return "🇭🇺";
-   }
-   if (code.equals("ID", false)) {
-      return "🇮🇩";
-   }
-   if (code.equals("IE", false)) {
-      return "🇮🇪";
-   }
-   if (code.equals("IL", false)) {
-      return "🇮🇱";
-   }
-   if (code.equals("IM", false)) {
-      return "🇮🇲";
-   }
-   if (code.equals("IN", false)) {
-      return "🇮🇳";
-   }
-   if (code.equals("IO", false)) {
-      return "🇮🇴";
-   }
-   if (code.equals("IQ", false)) {
-      return "🇮🇶";
-   }
-   if (code.equals("IR", false)) {
-      return "🇮🇷";
-   }
-   if (code.equals("IS", false)) {
-      return "🇮🇸";
-   }
-   if (code.equals("IT", false)) {
-      return "🇮🇹";
-   }
-   if (code.equals("JE", false)) {
-      return "🇯🇪";
-   }
-   if (code.equals("JM", false)) {
-      return "🇯🇲";
-   }
-   if (code.equals("JO", false)) {
-      return "🇯🇴";
-   }
-   if (code.equals("JP", false)) {
-      return "🇯🇵";
-   }
-   if (code.equals("KE", false)) {
-      return "🇰🇪";
-   }
-   if (code.equals("KG", false)) {
-      return "🇰🇬";
-   }
-   if (code.equals("KH", false)) {
-      return "🇰🇭";
-   }
-   if (code.equals("KI", false)) {
-      return "🇰🇮";
-   }
-   if (code.equals("KM", false)) {
-      return "🇰🇲";
-   }
-   if (code.equals("KN", false)) {
-      return "🇰🇳";
-   }
-   if (code.equals("KP", false)) {
-      return "🇰🇵";
-   }
-   if (code.equals("KR", false)) {
-      return "🇰🇷";
-   }
-   if (code.equals("KW", false)) {
-      return "🇰🇼";
-   }
-   if (code.equals("KY", false)) {
-      return "🇰🇾";
-   }
-   if (code.equals("KZ", false)) {
-      return "🇰🇿";
-   }
-   if (code.equals("LA", false)) {
-      return "🇱🇦";
-   }
-   if (code.equals("LB", false)) {
-      return "🇱🇧";
-   }
-   if (code.equals("LC", false)) {
-      return "🇱🇨";
-   }
-   if (code.equals("LI", false)) {
-      return "🇱🇮";
-   }
-   if (code.equals("LK", false)) {
-      return "🇱🇰";
-   }
-   if (code.equals("LR", false)) {
-      return "🇱🇷";
-   }
-   if (code.equals("LS", false)) {
-      return "🇱🇸";
-   }
-   if (code.equals("LT", false)) {
-      return "🇱🇹";
-   }
-   if (code.equals("LU", false)) {
-      return "🇱🇺";
-   }
-   if (code.equals("LV", false)) {
-      return "🇱🇻";
-   }
-   if (code.equals("LY", false)) {
-      return "🇱🇾";
-   }
-   if (code.equals("MA", false)) {
-      return "🇲🇦";
-   }
-   if (code.equals("MC", false)) {
-      return "🇲🇨";
-   }
-   if (code.equals("MD", false)) {
-      return "🇲🇩";
-   }
-   if (code.equals("ME", false)) {
-      return "🇲🇪";
-   }
-   if (code.equals("MF", false)) {
-      return "🇲🇫";
-   }
-   if (code.equals("MG", false)) {
-      return "🇲🇬";
-   }
-   if (code.equals("MH", false)) {
-      return "🇲🇭";
-   }
-   if (code.equals("MK", false)) {
-      return "🇲🇰";
-   }
-   if (code.equals("ML", false)) {
-      return "🇲🇱";
-   }
-   if (code.equals("MM", false)) {
-      return "🇲🇲";
-   }
-   if (code.equals("MN", false)) {
-      return "🇲🇳";
-   }
-   if (code.equals("MO", false)) {
-      return "🇲🇴";
-   }
-   if (code.equals("MP", false)) {
-      return "🇲🇵";
-   }
-   if (code.equals("MQ", false)) {
-      return "🇲🇶";
-   }
-   if (code.equals("MR", false)) {
-      return "🇲🇷";
-   }
-   if (code.equals("MS", false)) {
-      return "🇲🇸";
-   }
-   if (code.equals("MT", false)) {
-      return "🇲🇹";
-   }
-   if (code.equals("MU", false)) {
-      return "🇲🇺";
-   }
-   if (code.equals("MV", false)) {
-      return "🇲🇻";
-   }
-   if (code.equals("MW", false)) {
-      return "🇲🇼";
-   }
-   if (code.equals("MX", false)) {
-      return "🇲🇽";
-   }
-   if (code.equals("MY", false)) {
-      return "🇲🇾";
-   }
-   if (code.equals("MZ", false)) {
-      return "🇲🇿";
-   }
-   if (code.equals("NA", false)) {
-      return "🇳🇦";
-   }
-   if (code.equals("NC", false)) {
-      return "🇳🇨";
-   }
-   if (code.equals("NE", false)) {
-      return "🇳🇪";
-   }
-   if (code.equals("NF", false)) {
-      return "🇳🇫";
-   }
-   if (code.equals("NG", false)) {
-      return "🇳🇬";
-   }
-   if (code.equals("NI", false)) {
-      return "🇳🇮";
-   }
-   if (code.equals("NL", false)) {
-      return "🇳🇱";
-   }
-   if (code.equals("NO", false)) {
-      return "🇳🇴";
-   }
-   if (code.equals("NP", false)) {
-      return "🇳🇵";
-   }
-   if (code.equals("NR", false)) {
-      return "🇳🇷";
-   }
-   if (code.equals("NU", false)) {
-      return "🇳🇺";
-   }
-   if (code.equals("NZ", false)) {
-      return "🇳🇿";
-   }
-   if (code.equals("OM", false)) {
-      return "🇴🇲";
-   }
-   if (code.equals("PA", false)) {
-      return "🇵🇦";
-   }
-   if (code.equals("PE", false)) {
-      return "🇵🇪";
-   }
-   if (code.equals("PF", false)) {
-      return "🇵🇫";
-   }
-   if (code.equals("PG", false)) {
-      return "🇵🇬";
-   }
-   if (code.equals("PH", false)) {
-      return "🇵🇭";
-   }
-   if (code.equals("PK", false)) {
-      return "🇵🇰";
-   }
-   if (code.equals("PL", false)) {
-      return "🇵🇱";
-   }
-   if (code.equals("PM", false)) {
-      return "🇵🇲";
-   }
-   if (code.equals("PN", false)) {
-      return "🇵🇳";
-   }
-   if (code.equals("PR", false)) {
-      return "🇵🇷";
-   }
-   if (code.equals("PS", false)) {
-      return "🇵🇸";
-   }
-   if (code.equals("PT", false)) {
-      return "🇵🇹";
-   }
-   if (code.equals("PW", false)) {
-      return "🇵🇼";
-   }
-   if (code.equals("PY", false)) {
-      return "🇵🇾";
-   }
-   if (code.equals("QA", false)) {
-      return "🇶🇦";
-   }
-   if (code.equals("RE", false)) {
-      return "🇷🇪";
-   }
-   if (code.equals("RO", false)) {
-      return "🇷🇴";
-   }
-   if (code.equals("RS", false)) {
-      return "🇷🇸";
-   }
-   if (code.equals("RU", false)) {
-      return "🇷🇺";
-   }
-   if (code.equals("RW", false)) {
-      return "🇷🇼";
-   }
-   if (code.equals("SA", false)) {
-      return "🇸🇦";
-   }
-   if (code.equals("SB", false)) {
-      return "🇸🇧";
-   }
-   if (code.equals("SC", false)) {
-      return "🇸🇨";
-   }
-   if (code.equals("SD", false)) {
-      return "🇸🇩";
-   }
-   if (code.equals("SE", false)) {
-      return "🇸🇪";
-   }
-   if (code.equals("SG", false)) {
-      return "🇸🇬";
-   }
-   if (code.equals("SH", false)) {
-      return "🇸🇭";
-   }
-   if (code.equals("SI", false)) {
-      return "🇸🇮";
-   }
-   if (code.equals("SJ", false)) {
-      return "🇸🇯";
-   }
-   if (code.equals("SK", false)) {
-      return "🇸🇰";
-   }
-   if (code.equals("SL", false)) {
-      return "🇸🇱";
-   }
-   if (code.equals("SM", false)) {
-      return "🇸🇲";
-   }
-   if (code.equals("SN", false)) {
-      return "🇸🇳";
-   }
-   if (code.equals("SO", false)) {
-      return "🇸🇴";
-   }
-   if (code.equals("SR", false)) {
-      return "🇸🇷";
-   }
-   if (code.equals("SS", false)) {
-      return "🇸🇸";
-   }
-   if (code.equals("ST", false)) {
-      return "🇸🇹";
-   }
-   if (code.equals("SV", false)) {
-      return "🇸🇻";
-   }
-   if (code.equals("SX", false)) {
-      return "🇸🇽";
-   }
-   if (code.equals("SY", false)) {
-      return "🇸🇾";
-   }
-   if (code.equals("SZ", false)) {
-      return "🇸🇿";
-   }
-   if (code.equals("TC", false)) {
-      return "🇹🇨";
-   }
-   if (code.equals("TD", false)) {
-      return "🇹🇩";
-   }
-   if (code.equals("TF", false)) {
-      return "🇹🇫";
-   }
-   if (code.equals("TG", false)) {
-      return "🇹🇬";
-   }
-   if (code.equals("TH", false)) {
-      return "🇹🇭";
-   }
-   if (code.equals("TJ", false)) {
-      return "🇹🇯";
-   }
-   if (code.equals("TK", false)) {
-      return "🇹🇰";
-   }
-   if (code.equals("TL", false)) {
-      return "🇹🇱";
-   }
-   if (code.equals("TM", false)) {
-      return "🇹🇲";
-   }
-   if (code.equals("TN", false)) {
-      return "🇹🇳";
-   }
-   if (code.equals("TO", false)) {
-      return "🇹🇴";
-   }
-   if (code.equals("TR", false)) {
-      return "🇹🇷";
-   }
-   if (code.equals("TT", false)) {
-      return "🇹🇹";
-   }
-   if (code.equals("TV", false)) {
-      return "🇹🇻";
-   }
-   if (code.equals("TW", false)) {
-      return "🇹🇼";
-   }
-   if (code.equals("TZ", false)) {
-      return "🇹🇿";
-   }
-   if (code.equals("UA", false)) {
-      return "🇺🇦";
-   }
-   if (code.equals("UG", false)) {
-      return "🇺🇬";
-   }
-   if (code.equals("UM", false)) {
-      return "🇺🇲";
-   }
-   if (code.equals("US", false)) {
-      return "🇺🇸";
-   }
-   if (code.equals("UY", false)) {
-      return "🇺🇾";
-   }
-   if (code.equals("UZ", false)) {
-      return "🇺🇿";
-   }
-   if (code.equals("VA", false)) {
-      return "🇻🇦";
-   }
-   if (code.equals("VC", false)) {
-      return "🇻🇨";
-   }
-   if (code.equals("VE", false)) {
-      return "🇻🇪";
-   }
-   if (code.equals("VG", false)) {
-      return "🇻🇬";
-   }
-   if (code.equals("VI", false)) {
-      return "🇻🇮";
-   }
-   if (code.equals("VN", false)) {
-      return "🇻🇳";
-   }
-   if (code.equals("VU", false)) {
-      return "🇻🇺";
-   }
-   if (code.equals("WF", false)) {
-      return "🇼🇫";
-   }
-   if (code.equals("WS", false)) {
-      return "🇼🇸";
-   }
-   if (code.equals("XK", false)) {
-      return "🇽🇰";
-   }
-   if (code.equals("YE", false)) {
-      return "🇾🇪";
-   }
-   if (code.equals("YT", false)) {
-      return "🇾🇹";
-   }
-   if (code.equals("ZA", false)) {
-      return "🇿🇦";
-   }
-   if (code.equals("ZM", false)) {
-      return "🇿🇲";
-   }
-   return "🏳";
+   var c = code.trim();
+   if (c.length() != 2 || !FLAG_CODES.contains(" " + c + " ", false)) {
+      return "🏳";
+   }
+   var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+   return FLAG_LETTERS[abc.indexOf(c.left(1), 0, false)] + FLAG_LETTERS[abc.indexOf(c.right(1), 0, false)];
 }
 
 
@@ -4029,6 +3133,7 @@ def beforeDisplayMenuPage(string xml) {
  
 
 
+//output = getMenuHolidayAd(output);
 output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/Ads/sikukuu-2027-maridadi.gif", "#", 1, 0.6, "top");
 
 output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 1,0.14, "bottom");
