@@ -50,7 +50,7 @@ def getAutoDataResetDate(oldResetDate)
 
 def doDataReset()
 {
-  var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/data-reset.config").trim();
+  var config = mgbGet("data-reset", "https://raw.githubusercontent.com/magabe26/mgb/master/data-reset.config").trim();
   if(config.isEmpty()){
      config = getData("DATA_RESET_DATE");
   }
@@ -151,6 +151,9 @@ def getAppMessages()
 
 def showAppMessage(year,pageName)
 {
+    if (mgbShowMessage(year, pageName)) {
+       return;
+    }
     var xml = getAppMessages();
 	var package = getAppPackageName();
 	var status = "1";
@@ -655,6 +658,7 @@ global loadingIndicators = [
 global loadingIndicatorsBaseURL  = "https://raw.githubusercontent.com/magabe26/mgb/master/";
 
 def onChangeLoadingIndictorCommand(cmd, argv, argc) {
+   mgbLoad();
     if (cmd.equals("changeLoadingIndicator", false) || cmd.contains("Upakiaji",false)) {
 	     if(!loadingIndicators.empty()){
 		       var options = "";
@@ -673,6 +677,7 @@ def onChangeLoadingIndictorCommand(cmd, argv, argc) {
 }
 
 def onChangeLoadingIndictorDialogClosed(int requestCode, string pressedButton, string answer) {
+   mgbLoad();
 
 if( pressedButton == "no" ){ return;}
 
@@ -700,7 +705,7 @@ if( pressedButton == "no" ){ return;}
 	      if(no == 0){
 		    setDefaultLoadingImage();
 		  }else{
-		    url = loadingIndicatorsBaseURL + loadingIndicators[no][1];
+		    url = mgbUrl(loadingIndicators[no][1]);
 		    setLoadingImage(url);
 		  }
 		 showPreview(no,url,fun[no](){
@@ -1148,9 +1153,173 @@ global lifeQuotes = [
    ["AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.", "Dr. Edwin H. Land"]
 ];
 
+//---------------- MagabeLab Admin config ----------------
+global MGB_CFG_URL = "https://raw.githubusercontent.com/Emagabe/magabelab-config/refs/heads/main/magabelab.txt";
+global MGB_CFG = [];
+global MGB_LOADED = false;
+
+def mgbSplit(string s, string sep) {
+   var parts = [];
+   var fn = fun[parts](string p) { parts.push_back(p); };
+   forEachString(s.split(sep), fn);
+   return parts;
+}
+
+def mgbUrl(string value) {
+   if (value == "-") {
+      return loadingIndicatorsBaseURL + "";
+   }
+   if (value.indexOf("http", 0, false) == 0) {
+      return value;
+   }
+   return loadingIndicatorsBaseURL + value;
+}
+
+def mgbLoad() {
+   if (MGB_LOADED) {
+      return;
+   }
+   MGB_LOADED = true;
+   try {
+      var text = get(MGB_CFG_URL).trim();
+      if (text.indexOf("MGB1", 0, false) == 0) {
+         saveOrUpdateData("MGB_CFG", text);
+      } else {
+         text = getData("MGB_CFG");
+      }
+      if (text.indexOf("MGB1", 0, false) != 0) {
+         return;
+      }
+      var lines = mgbSplit(text, "\n");
+      var rows = [];
+      var quotes = [];
+      var indicators = [];
+      for (var i = 0; i < lines.size(); ++i) {
+         var f = mgbSplit(lines[i].trim(), "|");
+         if (f.size() < 2) {
+            continue;
+         }
+         rows.push_back(f);
+         if (f[0] == "Q" && f.size() >= 3) {
+            quotes.push_back([f[1], f[2]]);
+         }
+         if (f[0] == "L" && f.size() >= 3) {
+            var file = f[2];
+            if (file == "-") {
+               file = "";
+            }
+            indicators.push_back([f[1], file]);
+         }
+      }
+      MGB_CFG = rows;
+      if (!quotes.empty()) {
+         lifeQuotes = quotes;
+      }
+      if (!indicators.empty()) {
+         loadingIndicators = indicators;
+      }
+   } catch {}
+}
+
+def mgbSetting(string key, string fallback) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "S" && f.size() >= 3 && f[1] == key && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return fallback;
+}
+
+// S|key|value
+def mgbGet(string key, string oldUrl) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "S" && f.size() >= 3 && f[1] == key && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return get(oldUrl);
+}
+
+// V|package|version
+def mgbVersion(string pkg, string current) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "V" && f.size() >= 3 && f[1] == pkg && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return current;
+}
+
+def mgbAdsOn() {
+   mgbLoad();
+   return !MGB_CFG.empty();
+}
+
+// AD|on|apps|page|image|link|width|height|position
+def mgbAds(string page, string xml) {
+   var output = xml;
+   try {
+      var pkg = "," + getAppPackageName() + ",";
+      for (var i = 0; i < MGB_CFG.size(); ++i) {
+         var f = MGB_CFG[i];
+         if (f[0] == "AD" && f.size() >= 9 && f[1] == "1" && f[3] == page) {
+            var apps = "," + f[2] + ",";
+            if (f[2] == "*" || apps.contains(pkg, true)) {
+               var wf = to_double(f[6]);
+               var hf = to_double(f[7]);
+               if (page == "MENU") {
+                  output = putAdsToMenu(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "SFNA") {
+                  output = putAdsToSFNAPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "PSLE") {
+                  output = putAdsToPSLEPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "HISTORY") {
+                  output = putAdsToHistoryPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "REGION") {
+                  output = putAdsToRegionPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "DISTRICT") {
+                  output = putAdsToDistrictPage(output, f[4], f[5], wf, hf, f[8]);
+               }
+            }
+         }
+      }
+   } catch {}
+   return output;
+}
+
+// M|app|page|year|on|title|message|width|height|icon
+def mgbShowMessage(year, pageName) {
+   mgbLoad();
+   var managed = false;
+   var pkg = getAppPackageName();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "M" && f.size() >= 10) {
+         managed = true;
+         if (f[4] == "1" && (f[1] == "*" || f[1] == pkg) && f[2] == to_string(pageName) && f[3] == to_string(year)) {
+            var icon = f[9];
+            if (icon == "-") {
+               icon = "";
+            }
+            requestCustomDialog(20250320, icon, f[5], f[6], "Sawa", "", "#", to_double(f[7]), to_double(f[8]), false);
+         }
+      }
+   }
+   return managed;
+}
+//---------------- mwisho wa MagabeLab Admin config ----------------
+
+
 global LIFE_QUOTE_REQUESTCODE = 1002023;
 
 def showLifeQuote(){
+  mgbLoad();
   if (!lifeQuotes.empty()){
      var key = "CurrentLifeQuote";
      var len = lifeQuotes.size();
@@ -2071,34 +2240,46 @@ def getUserFlag() {
 //------------------
 
 //------------------
-//----------HollydayAds--------------
-global ENABLE_HOLLYDAY_AD = true;
-global HOLLYDAY_IMG_1 = "holiday1.png";
-global HOLLYDAY_IMG_2 = "holiday2.png";
+//---------- Rotate Ads ----------
+// Managed from Matokeo App Admin: on/off, two images, position and height.
+// Tapping the ad switches between image 1 and image 2.
 
-def getHollydayAdFlag(){
-   var flag = getData("HollydayAdFlag");
+def getRotateAdFlag() {
+   var flag = getData("RotateAdFlag");
    return flag.isEmpty() ? 0 : to_int(flag);
 }
 
-def onShowHolidayAdCommand(cmd, argv, argc) {
-   if(!ENABLE_HOLLYDAY_AD){
-    return;
+def isRotateAdEnabled() {
+   return mgbSetting("rotate-ads", "0") == "1";
+}
+
+def onRotateAdCommand(cmd, argv, argc) {
+   if (!isRotateAdEnabled()) {
+      return;
    }
    if (cmd.equals("donateMoney", false) || cmd.equals("changiaPesa", false)) {
-       var flag = getHollydayAdFlag();
-       saveOrUpdateData("HollydayAdFlag", flag == 0 ? "1" : "0");
-	   requestMenuPage();
+      var flag = getRotateAdFlag();
+      saveOrUpdateData("RotateAdFlag", flag == 0 ? "1" : "0");
+      requestMenuPage();
    }
 }
 
-def getMenuHolidayAd(string output){
-  if(!ENABLE_HOLLYDAY_AD){
-    return output;
-  }
-  var img = getHollydayAdFlag() == 0 ? HOLLYDAY_IMG_1 : HOLLYDAY_IMG_2  ;
-  return putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/".append(img), "#donateMoney;", 1, 0.6, "bottom");
+def getMenuRotateAd(string output) {
+   if (!isRotateAdEnabled()) {
+      return output;
+   }
+   var first = mgbSetting("rotate-image-1", "");
+   var second = mgbSetting("rotate-image-2", "");
+   var img = getRotateAdFlag() == 0 ? first : second;
+   if (img.isEmpty()) {
+      img = first;
+   }
+   if (img.isEmpty()) {
+      return output;
+   }
+   return putAdsToMenu(output, img, "#donateMoney;", 1, to_double(mgbSetting("rotate-height", "0.6")), mgbSetting("rotate-position", "bottom"));
 }
+
 
 //------------------
 def filterHtmlForYear2022AndAbove(string html) {
@@ -3041,7 +3222,7 @@ onEmailUsCommand(cmd, argv, argc);
 onOpenURLCommand(cmd, argv, argc);
 onShowSystemResetDialogCommand(cmd, argv, argc);
 onShowMamboDialogCommand(cmd, argv, argc);
-onShowHolidayAdCommand(cmd, argv, argc);
+onRotateAdCommand(cmd, argv, argc);
 onSaveAndPlayVideoAdCommand(cmd, argv, argc);
 onShowGoogleAdCommand(cmd, argv, argc);
 onUtaliiAppCommand(cmd, argv, argc);
@@ -3083,6 +3264,7 @@ def requestDownloadUpdateDialog(string description, string url) {
 
 
 def downloadUpdate() {
+   LATEST_APP_VERSION_NAME = mgbVersion(getAppPackageName(), LATEST_APP_VERSION_NAME);
    try {
 
       var packageName = getAppPackageName();
@@ -3112,7 +3294,7 @@ onUrlVisited("#saveAndPlayVideoAd;" + url);
 
 def initAutoMenuUpdate()
 {
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/auto-menu-update.config");
+    var config = mgbGet("auto-menu-update", "https://raw.githubusercontent.com/magabe26/mgb/master/auto-menu-update.config");
 	if(!config.isEmpty()){
 	   AUTO_MENU_UPDATE_ENABLED = (to_int(config) == 1);
 	}
@@ -3120,7 +3302,7 @@ def initAutoMenuUpdate()
 
 
 def setShareDialogImage(){
-    var url = get("https://raw.githubusercontent.com/magabe26/mgb/master/share-dialog-image.config");
+    var url = mgbGet("share-dialog-image", "https://raw.githubusercontent.com/magabe26/mgb/master/share-dialog-image.config");
 	if(!url.isEmpty()){
 	      var name = "shareDialogImage"
 		  var identifier = "images/magabelab.png"; 
@@ -3139,7 +3321,7 @@ def setShareDialogImage(){
 
 
 def utalii() {
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/utalii.config");
+    var config = mgbGet("utalii", "https://raw.githubusercontent.com/magabe26/mgb/master/utalii.config");
 	if(!config.isEmpty()){
 	   saveOrUpdateData("show_utalii",config.simplified());
 	}
@@ -3204,7 +3386,7 @@ showToastMessage(getData("menu-updated"));
 
 def system() {
     var sys = 1;
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/system.config");
+    var config = mgbGet("system", "https://raw.githubusercontent.com/magabe26/mgb/master/system.config");
 	if(!config.isEmpty()){
 	   sys = to_int(config);
 	   saveOrUpdateData("system",config);
@@ -3652,19 +3834,15 @@ def beforeDisplayMenuPage(string xml) {
 
  
 
-//output = getMenuHolidayAd(output);
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/Ads/sikukuu-2027-maridadi.gif", "#", 1, 0.6, "top");
+output = getMenuRotateAd(output);
+if (mgbAdsOn()) {
+   return mgbAds("MENU", output);
+}
 
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/magabelab-728x90.gif", "#openurl;https://magabelab-tz.web.app/", 1, 0.1, "middle");
   
-output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-banner.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 1,0.14, "bottom");
 
 
-// output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/hide-navigation-buttons-3.gif", "#", 1,0.5, "bottom");
 
-  // output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/std7b.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabe.n3cta.matokeo.ya.darasa.la.saba", w, 0.16, "bottom");
- //  output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/qt.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.matokeo.ya.qt", w, 0.16, "bottom");
-// output = putAdsToMenu(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/jaridalaelimu.png", "#mambo", 1, 0.8, "top");
 
    return output;
 }
@@ -3673,13 +3851,12 @@ def beforeDisplaySFNAPage(string title, string url, string xml) {
    var output = xml;
    var w = 0.85;
 
- output = putAdsToSFNAPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/vyura-tangazo-v2.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.vyura", 1, 0.4, "bottom");
 
- //  output = putAdsToSFNAPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/tangaza2.gif", "#showAdvertiseWithUsDialog", w, 0.40, "middle");
-//   output = putAdsToSFNAPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/DoctorMagic.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.doctormagic", w, 0.20, "bottom");
 
-//output = putAdsToSFNAPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/faulu.gif", "#", 1, 0.14, "bottom");
 
+   if (mgbAdsOn()) {
+      output = mgbAds("SFNA", xml);
+   }
 showAppMessage(yearFromXML(xml),"SFNAPage");
 
    return output;
@@ -3694,11 +3871,11 @@ def beforeDisplayRegionPage(string title, string url, string xml) {
    var w = 0.85;
 
  
-// output = putAdsToRegionPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/form6.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.matokeo.ya.kidato.cha.sita", w, 0.18, "bottom");
 
- //  output = putAdsToRegionPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/tangaza2.gif", "#showAdvertiseWithUsDialog", w, 0.40, "bottom");
- //  output = putAdsToRegionPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/magabelab1.gif", "#visitMagabeLab", w, 0.20, "bottom");
 
+   if (mgbAdsOn()) {
+      output = mgbAds("REGION", xml);
+   }
    return output;
 }
 
@@ -3710,10 +3887,10 @@ def beforeDisplayDistrictPage(string title, string url, string xml) {
    var w = 0.85;
 
 
- //  output = putAdsToDistrictPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/SomaKidigitali.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.somakidijitali", w, 0.18, "top");
-  // output = putAdsToDistrictPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/tangaza2.gif", "#showAdvertiseWithUsDialog", w, 0.30, "bottom");
-//   output = putAdsToDistrictPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/DoctorMagic.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.doctormagic", w, 0.20, "middle");
 
+   if (mgbAdsOn()) {
+      output = mgbAds("DISTRICT", xml);
+   }
    return output;
 }
 
@@ -3726,21 +3903,16 @@ enableAccessPointsGuardForPages();
    var output = xml;
    var w = 0.85;
 
-//output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/sayansi-3.png", "#showGoogleAd", 1, 0.8, "top");
-
-output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/kadi-ad-box.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.kadi", 1,0.68, "top");
-
-output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/tujifunze-sayansi.png", "#showGoogleAd", 1, 0.8, "middle");
-
-//output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/elimu.png", "#showGoogleAd", 1, 0.8, "bottom");
-
-//output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/Ads/changia.png", "#", 1, 0.8, "bottom");
-
-  //output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/tangaza2.gif", "#showAdvertiseWithUsDialog", w, 0.30, "bottom");
-//   output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/form2.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.matokeo.ya.kidato.cha.pili", w, 0.18, "bottom");
- //  output = putAdsToHistoryPage(output, "https://raw.githubusercontent.com/magabe26/mgb/master/form4n6.gif", "#openurl;https://play.google.com/store/apps/details?id=com.magabelab.matokeo.kidato.cha4na6", w, 0.18, "bottom");
 
 
+
+
+
+
+
+   if (mgbAdsOn()) {
+      output = mgbAds("HISTORY", xml);
+   }
    return output;
 }
 
