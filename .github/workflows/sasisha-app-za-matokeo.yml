@@ -33,36 +33,6 @@ jobs:
         id: necta
         run: node --dns-result-order=ipv4first .github/workflows/scripts/update-necta.js
 
-      # CSEE (Form 4) na ACSEE (Form 6) -> mgb2_6.xml
-      # Orodha (resultsFiles) iko juu ya .github/workflows/scripts/form4n6-menu-update.js
-      - name: Sasisha menu ya matokea ys Form 4 na 6
-        id: form4n6
-        if: ${{ !cancelled() }}    # inaendeshwa hata kama hatua ya juu imefeli
-        run: node --dns-result-order=ipv4first .github/workflows/scripts/form4n6-menu-update.js
-
-      # Script zote mbili zinaandika auto-menu-update.config, na ya pili inafuta jibu la ya kwanza.
-      # Hapa tunaweka jibu la pamoja: 1 kama yoyote imefeli, 0 kama zote zimefaulu.
-      - name: Weka config ya pamoja
-        if: ${{ !cancelled() }}
-        env:
-          NECTA: ${{ steps.necta.outcome }}
-          FORM4N6: ${{ steps.form4n6.outcome }}
-        run: |
-          value=0
-          if [ "$NECTA" != "success" ] || [ "$FORM4N6" != "success" ]; then value=1; fi
-          current=$(tr -d '[:space:]' < auto-menu-update.config 2>/dev/null || true)
-          if [ "$current" != "$value" ]; then printf '%s' "$value" > auto-menu-update.config; fi
-
-      # Inaendeshwa tu kama kuna hatua iliyofeli: inaonyesha mtandao kati ya GitHub na NECTA
-      # (DNS, muunganisho, cheti cha TLS). Unaweza kuifuta baada ya tatizo kuisha.
-      - name: Uchunguzi wa mtandao (ikifeli tu)
-        if: failure()
-        continue-on-error: true
-        run: |
-          echo "--- DNS ---";  getent ahosts www.necta.go.tz || echo "DNS imeshindwa"
-          echo "--- curl (IPv4) ---"; curl -4 -sS -v -m 20 -o /dev/null https://www.necta.go.tz/results/view/csee 2>&1 | head -40 || true
-          echo "--- curl (IPv6) ---"; curl -6 -sS -v -m 10 -o /dev/null https://www.necta.go.tz/results/view/csee 2>&1 | head -15 || true
-
       - name: Hifadhi mabadiliko (XML, config na ripoti)
         if: always()           # ripoti na config zihifadhiwe hata kama kuna kilichofeli
         run: |
