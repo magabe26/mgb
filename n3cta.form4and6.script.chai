@@ -795,7 +795,8 @@ def setLoadingIndicator() {
       }
       setLoadingImage(mgbUrl(image));
       saveOrUpdateData("MyFavoriteLoadingIndicatorSetForFirstTime", "1");
-      if (hasInternetAccess()) {
+      // Remember it only once the image is on the phone, otherwise try again next time
+      if (!getOfflineImagePath(mgbUrl(image)).remove("file:", false).isEmpty()) {
          saveOrUpdateData("LoadingIndicatorApplied", image);
       }
    } catch {}
