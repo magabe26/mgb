@@ -751,12 +751,22 @@ def isLoadingPeriodActive() {
    return true;
 }
 
+def isForThisApp(string apps) {
+   return apps == "*" || ("," + apps + ",").contains("," + getAppPackageName() + ",", true);
+}
+
 def setLoadingIndicator() {
    try {
-      var apps = mgbSetting("loading-apps", "*");
-      var forThisApp = apps == "*" || ("," + apps + ",").contains("," + getAppPackageName() + ",", true);
-      var featured = mgbSetting("loading-featured", "");
-      var useFeatured = forThisApp && !featured.isEmpty() && isLoadingPeriodActive();
+      // Indicator 1 wins if an app is listed in both
+      var featured = "";
+      var first = mgbSetting("loading-featured", "");
+      var second = mgbSetting("loading-featured-2", "");
+      if (!first.isEmpty() && isForThisApp(mgbSetting("loading-apps", "*"))) {
+         featured = first;
+      } else if (!second.isEmpty() && isForThisApp(mgbSetting("loading-apps-2", ""))) {
+         featured = second;
+      }
+      var useFeatured = !featured.isEmpty() && isLoadingPeriodActive();
 
       var image = mgbSetting("loading-default", "loader4.gif");
       var force = false;
