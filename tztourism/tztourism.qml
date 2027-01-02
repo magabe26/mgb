@@ -86,7 +86,44 @@ Rectangle {
     }
 
     // ── fetch safari channel mode from remote config ─────────────────────────────────────
+    // MagabeLab Admin: thamani kutoka magabelab.txt, ikikosekana tumia faili la zamani
+    function mgbValue(key, done) {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "https://raw.githubusercontent.com/Emagabe/magabelab-config/refs/heads/main/magabelab.txt", true);
+        xhr.timeout = 8000;
+        var finished = false;
+        function finish(value) { if (!finished) { finished = true; done(value); } }
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            var value = "";
+            if (xhr.status === 200) {
+                var lines = xhr.responseText.split("\n");
+                for (var i = 0; i < lines.length; ++i) {
+                    var p = lines[i].trim().split("|");
+                    if (p.length >= 3 && p[0] === "S" && p[1] === key && p[2] !== "-") value = p[2];
+                }
+            }
+            finish(value);
+        };
+        xhr.ontimeout = function() { finish(""); };
+        xhr.send();
+    }
+
     function fetchSafariChannelMode() {
+        app.safariChannelMode = safariChannelModeSettings.cachedMode;
+        mgbValue("safari-channel-mode", function(value) {
+            var n = parseInt(value, 10);
+            if (n >= 0 && n <= 2) {
+                app.safariChannelMode = n;
+                safariChannelModeSettings.cachedMode = n;
+                safariChannelModeSettings.sync();
+            } else {
+                fetchSafariChannelModeFromFile();
+            }
+        });
+    }
+
+    function fetchSafariChannelModeFromFile() {
         var xhr = new XMLHttpRequest();
         xhr.open("GET", "https://raw.githubusercontent.com/magabe26/mgb/refs/heads/master/safari-channel-mode.config", true);
         xhr.timeout = 8000;
