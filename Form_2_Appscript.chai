@@ -169,7 +169,7 @@ def getAutoDataResetDate(oldResetDate)
 
 def doDataReset()
 {
-  var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/data-reset.config").trim();
+  var config = mgbGet("data-reset", "https://raw.githubusercontent.com/magabe26/mgb/master/data-reset.config").trim();
   if(config.isEmpty()){
      config = getData("DATA_RESET_DATE");
   }
@@ -268,6 +268,9 @@ def getAppMessages()
 
 def showAppMessage(year,pageName)
 {
+    if (mgbShowMessage(year, pageName)) {
+       return;
+    }
     var xml = getAppMessages();
 	var package = getAppPackageName();
 	var status = "1";
@@ -346,7 +349,7 @@ def showSplashScreen(os)
 
 def initShowSplashScreen()
 {
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/show-splash-screen.config");
+    var config = mgbGet("show-splash-screen", "https://raw.githubusercontent.com/magabe26/mgb/master/show-splash-screen.config");
 	if(config.isEmpty()){
 	   config = getData("SHOW_SPLASH_SCREEN"); 
 	}
@@ -385,20 +388,20 @@ def showAdsAfterSRO(info){
 
 def showImageAfterSRO()
 {
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/show-image-after-sro.config");
+    var config = mgbGet("show-image-after-sro", "https://raw.githubusercontent.com/magabe26/mgb/master/show-image-after-sro.config");
 	if(config.isEmpty()){
 	   config = getData("SHOW_IMAGE_AFTER_SRO"); 
 	}
 	if(!config.isEmpty()){
-		var parts = [];
-		var fn = fun[parts](string s) {
-	    parts.push_back(s);
-		};
-		forEachString(config.split("="), fn);
+		var parts = mgbSplit(config, "=");
 
-		if (parts.size() == 2) {
-			var cmd = parts[0].simplified();   
-			var status = parts[1].simplified(); 
+		if (parts.size() >= 2) {
+			var cmd = parts[0];
+			for (var i = 1; i < parts.size() - 1; ++i) {
+				cmd = cmd + "=" + parts[i];
+			}
+			cmd = cmd.simplified();
+			var status = parts[parts.size() - 1].simplified();
 			if(status == "1"){
 				onUrlVisited(cmd);
 			}
@@ -721,6 +724,7 @@ global loadingIndicatorsBaseURL  = "https://raw.githubusercontent.com/magabe26/m
 
 
 def onChangeLoadingIndictorCommand(cmd, argv, argc) {
+   mgbLoad();
     if (cmd.equals("changeLoadingIndicator", false) || cmd.contains("Upakiaji",false)) {
 	     if(!loadingIndicators.empty()){
 		       var options = "";
@@ -735,6 +739,7 @@ def onChangeLoadingIndictorCommand(cmd, argv, argc) {
 }
 
 def onChangeLoadingIndictorDialogClosed(int requestCode, string pressedButton, string answer) {
+   mgbLoad();
 
     if( pressedButton == "no" ){ return; }
 	
@@ -762,7 +767,7 @@ def onChangeLoadingIndictorDialogClosed(int requestCode, string pressedButton, s
 	      if(no == 0){
 		    setDefaultLoadingImage();
 		  }else{
-		    url = loadingIndicatorsBaseURL + loadingIndicators[no][1];
+		    url = mgbUrl(loadingIndicators[no][1]);
 		    setLoadingImage(url);
 		  }
 		  showPreview(no,url,fun[no](){
@@ -1056,9 +1061,173 @@ global lifeQuotes = [
    ["AN ESSENTIAL ASPECT OF CREATIVITY IS NOT BEING AFRAID TO FAIL.", "Dr. Edwin H. Land"]
 ];
 
+//---------------- MagabeLab Admin config ----------------
+global MGB_CFG_URL = "https://raw.githubusercontent.com/Emagabe/magabelab-config/refs/heads/main/magabelab.txt";
+global MGB_CFG = [];
+global MGB_LOADED = false;
+
+def mgbSplit(string s, string sep) {
+   var parts = [];
+   var fn = fun[parts](string p) { parts.push_back(p); };
+   forEachString(s.split(sep), fn);
+   return parts;
+}
+
+def mgbUrl(string value) {
+   if (value == "-") {
+      return loadingIndicatorsBaseURL + "";
+   }
+   if (value.indexOf("http", 0, false) == 0) {
+      return value;
+   }
+   return loadingIndicatorsBaseURL + value;
+}
+
+def mgbLoad() {
+   if (MGB_LOADED) {
+      return;
+   }
+   MGB_LOADED = true;
+   try {
+      var text = get(MGB_CFG_URL).trim();
+      if (text.indexOf("MGB1", 0, false) == 0) {
+         saveOrUpdateData("MGB_CFG", text);
+      } else {
+         text = getData("MGB_CFG");
+      }
+      if (text.indexOf("MGB1", 0, false) != 0) {
+         return;
+      }
+      var lines = mgbSplit(text, "\n");
+      var rows = [];
+      var quotes = [];
+      var indicators = [];
+      for (var i = 0; i < lines.size(); ++i) {
+         var f = mgbSplit(lines[i].trim(), "|");
+         if (f.size() < 2) {
+            continue;
+         }
+         rows.push_back(f);
+         if (f[0] == "Q" && f.size() >= 3) {
+            quotes.push_back([f[1], f[2]]);
+         }
+         if (f[0] == "L" && f.size() >= 3) {
+            var file = f[2];
+            if (file == "-") {
+               file = "";
+            }
+            indicators.push_back([f[1], file]);
+         }
+      }
+      MGB_CFG = rows;
+      if (!quotes.empty()) {
+         lifeQuotes = quotes;
+      }
+      if (!indicators.empty()) {
+         loadingIndicators = indicators;
+      }
+   } catch {}
+}
+
+def mgbSetting(string key, string fallback) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "S" && f.size() >= 3 && f[1] == key && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return fallback;
+}
+
+// S|key|value
+def mgbGet(string key, string oldUrl) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "S" && f.size() >= 3 && f[1] == key && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return get(oldUrl);
+}
+
+// V|package|version
+def mgbVersion(string pkg, string current) {
+   mgbLoad();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "V" && f.size() >= 3 && f[1] == pkg && f[2] != "-") {
+         return f[2];
+      }
+   }
+   return current;
+}
+
+def mgbAdsOn() {
+   mgbLoad();
+   return !MGB_CFG.empty();
+}
+
+// AD|on|apps|page|image|link|width|height|position
+def mgbAds(string page, string xml) {
+   var output = xml;
+   try {
+      var pkg = "," + getAppPackageName() + ",";
+      for (var i = 0; i < MGB_CFG.size(); ++i) {
+         var f = MGB_CFG[i];
+         if (f[0] == "AD" && f.size() >= 9 && f[1] == "1" && f[3] == page) {
+            var apps = "," + f[2] + ",";
+            if (f[2] == "*" || apps.contains(pkg, true)) {
+               var wf = to_double(f[6]);
+               var hf = to_double(f[7]);
+               if (page == "MENU") {
+                  output = putAdsToMenu(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "SFNA") {
+                  output = putAdsToSFNAPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "PSLE") {
+                  output = putAdsToPSLEPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "HISTORY") {
+                  output = putAdsToHistoryPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "REGION") {
+                  output = putAdsToRegionPage(output, f[4], f[5], wf, hf, f[8]);
+               } else if (page == "DISTRICT") {
+                  output = putAdsToDistrictPage(output, f[4], f[5], wf, hf, f[8]);
+               }
+            }
+         }
+      }
+   } catch {}
+   return output;
+}
+
+// M|app|page|year|on|title|message|width|height|icon
+def mgbShowMessage(year, pageName) {
+   mgbLoad();
+   var managed = false;
+   var pkg = getAppPackageName();
+   for (var i = 0; i < MGB_CFG.size(); ++i) {
+      var f = MGB_CFG[i];
+      if (f[0] == "M" && f.size() >= 10) {
+         managed = true;
+         if (f[4] == "1" && (f[1] == "*" || f[1] == pkg) && f[2] == to_string(pageName) && f[3] == to_string(year)) {
+            var icon = f[9];
+            if (icon == "-") {
+               icon = "";
+            }
+            requestCustomDialog(20250320, icon, f[5], f[6], "Sawa", "", "#", to_double(f[7]), to_double(f[8]), false);
+         }
+      }
+   }
+   return managed;
+}
+//---------------- mwisho wa MagabeLab Admin config ----------------
+
+
 global LIFE_QUOTE_REQUESTCODE = 1002023;
 
 def showLifeQuote(){
+  mgbLoad();
   if (!lifeQuotes.empty()){
      var key = "CurrentLifeQuote";
      var len = lifeQuotes.size();
@@ -2088,6 +2257,7 @@ def requestDownloadUpdateDialog(string description, string url) {
 
 
 def downloadUpdate() {
+   LATEST_APP_VERSION_NAME = mgbVersion(getAppPackageName(), LATEST_APP_VERSION_NAME);
    try {
 
       var packageName = getAppPackageName();
@@ -2385,7 +2555,7 @@ def setupExtraMenu()
 
 def initAutoMenuUpdate()
 {
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/auto-menu-update.config");
+    var config = mgbGet("auto-menu-update", "https://raw.githubusercontent.com/magabe26/mgb/master/auto-menu-update.config");
 	if(!config.isEmpty()){
 	   AUTO_MENU_UPDATE_ENABLED = (to_int(config) == 1);
 	}
@@ -2394,7 +2564,7 @@ def initAutoMenuUpdate()
 
 def utalii() {
     var c = 0;
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/utalii.config");
+    var config = mgbGet("utalii", "https://raw.githubusercontent.com/magabe26/mgb/master/utalii.config");
 	if(!config.isEmpty()){
 	   c = to_int(config);
 	   saveOrUpdateData("show_utalii",config);
@@ -2407,7 +2577,7 @@ def utalii() {
 
 
 def setShareDialogImage(){
-    var url = get("https://raw.githubusercontent.com/magabe26/mgb/master/share-dialog-image.config");
+    var url = mgbGet("share-dialog-image", "https://raw.githubusercontent.com/magabe26/mgb/master/share-dialog-image.config");
 	if(!url.isEmpty()){
 	      var name = "shareDialogImage"
 		  var identifier = "/magabelab.png"; 
@@ -2495,7 +2665,7 @@ initShowSplashScreen();
 saveAppMessages();
 
 //save splash image
-var splashImagePath = get("https://raw.githubusercontent.com/magabe26/mgb/master/splash-image-url.config");
+var splashImagePath = mgbGet("splash-image-url", "https://raw.githubusercontent.com/magabe26/mgb/master/splash-image-url.config");
 if(!splashImagePath.isEmpty()){
    saveSplashImage(splashImagePath);
 }
@@ -2518,7 +2688,7 @@ def setHolidayLoadingIndicator() {
 
 def system() {
     var sys = 1;
-    var config = get("https://raw.githubusercontent.com/magabe26/mgb/master/system.config");
+    var config = mgbGet("system", "https://raw.githubusercontent.com/magabe26/mgb/master/system.config");
 	if(!config.isEmpty()){
 	   sys = to_int(config);
 	   saveOrUpdateData("system",config);
@@ -2595,7 +2765,7 @@ safeRefreshUI();
 
 /*
 setTimeOut(fun[]() {
-  playWelcomeVideo("https://raw.githubusercontent.com/magabe26/mgb/master/Ads/faraja-bday.mp4;#;President Samia Suluhu Hassan;transparent");
+  playWelcomeVideo("https://raw.githubusercontent.com/magabe26/mgb/master/Ads/faraja-bday.mp4;#;;transparent");
 },6000);  
 */
 
