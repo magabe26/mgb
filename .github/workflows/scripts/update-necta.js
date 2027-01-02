@@ -284,7 +284,7 @@ async function main() {
   } catch (e) {
     console.error('KOSA LISILOTARAJIWA: ' + (e && e.stack || e));
   } finally {
-    writeConfig(failed);
+    // writeConfig(failed);
   }
   process.exit(failed ? 1 : 0);
 }
