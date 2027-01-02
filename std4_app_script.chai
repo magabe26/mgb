@@ -721,14 +721,61 @@ onUrlVisited("#showGoogleAd");
 	}
 }
 
-def setMyFavoriteLoadingIndicator(){
-     var key = "MyFavoriteLoadingIndicatorSetForFirstTime";
-     var r =  getData(key);
-	 if(r.isEmpty()){
-	    saveOrUpdateData(key,"1");
-		setLoadingImage(loadingIndicatorsBaseURL + "loader4.gif");
-	 }
- }
+//---------- Loading indicator ----------
+// Settings come from Matokeo App Admin: featured indicator, period, apps and default.
+def getDayNumber(string dateStr) {
+   var parts = dateToList(dateStr);
+   if (parts.empty()) {
+      return 0;
+   }
+   return parts[2] * 10000 + parts[1] * 100 + parts[0];
+}
+
+def isLoadingPeriodActive() {
+   var today = getDayNumber(getDate(getTimestamp()).remove("Today,", false));
+   var from = mgbSetting("loading-from", "");
+   var until = mgbSetting("loading-until", "");
+   if (!from.isEmpty() && today < getDayNumber(from)) {
+      return false;
+   }
+   if (!until.isEmpty() && today > getDayNumber(until)) {
+      return false;
+   }
+   return true;
+}
+
+def setLoadingIndicator() {
+   try {
+      var apps = mgbSetting("loading-apps", "*");
+      var forThisApp = apps == "*" || ("," + apps + ",").contains("," + getAppPackageName() + ",", true);
+      var featured = mgbSetting("loading-featured", "");
+      var useFeatured = forThisApp && !featured.isEmpty() && isLoadingPeriodActive();
+
+      var image = mgbSetting("loading-default", "loader4.gif");
+      var force = false;
+      if (useFeatured) {
+         image = featured;
+         force = mgbSetting("loading-force", "0") == "1";
+      }
+
+      var applied = getData("LoadingIndicatorApplied");
+      // Unchanged: keep whatever the user chose afterwards
+      if (!force && applied == image) {
+         return;
+      }
+      // First run after this update: keep the indicator the user already has
+      if (!useFeatured && applied.isEmpty() && !getData("MyFavoriteLoadingIndicatorSetForFirstTime").isEmpty()) {
+         saveOrUpdateData("LoadingIndicatorApplied", image);
+         return;
+      }
+      setLoadingImage(mgbUrl(image));
+      saveOrUpdateData("MyFavoriteLoadingIndicatorSetForFirstTime", "1");
+      if (hasInternetAccess()) {
+         saveOrUpdateData("LoadingIndicatorApplied", image);
+      }
+   } catch {}
+}
+
 //------------------
 
 def saveOtherAppsPageImages(string xml) {
@@ -1259,6 +1306,59 @@ def mgbVersion(string pkg, string current) {
 def mgbAdsOn() {
    mgbLoad();
    return !MGB_CFG.empty();
+}
+
+//---------- keep pages in step with the ads ----------
+// Removes ad items already inside a page (pages saved earlier can carry old ads)
+def mgbStripAds(string xml, string child) {
+   if (xml.indexOf("<IMAGE_URL>", 0, false) == -1) {
+      return xml;
+   }
+   var open = "<" + child + ">";
+   var close = "</" + child + ">";
+   var chunks = mgbSplit(xml, close);
+   var output = "";
+   for (var i = 0; i < chunks.size(); ++i) {
+      var chunk = chunks[i];
+      var last = i == chunks.size() - 1;
+      var start = chunk.indexOf(open, 0, false);
+      if (!last && start != -1 && chunk.indexOf("<IMAGE_URL>", 0, false) != -1) {
+         output = output + chunk.left(start);
+      } else if (last) {
+         output = output + chunk;
+      } else {
+         output = output + chunk + close;
+      }
+   }
+   return output;
+}
+
+// When the ads change, forget saved pages and fetch the new images
+def mgbRefreshAds() {
+   try {
+      mgbLoad();
+      if (MGB_CFG.empty()) {
+         return;
+      }
+      var signature = "ads:";
+      var pkg = "," + getAppPackageName() + ",";
+      for (var i = 0; i < MGB_CFG.size(); ++i) {
+         var f = MGB_CFG[i];
+         if (f[0] == "AD" && f.size() >= 9 && f[1] == "1") {
+            var apps = "," + f[2] + ",";
+            if (f[2] == "*" || apps.contains(pkg, true)) {
+               for (var j = 3; j < f.size(); ++j) {
+                  signature = signature + f[j] + ";";
+               }
+               saveImageForOffline(f[4]);
+            }
+         }
+      }
+      if (signature != getData("MGB_ADS_SIG") && hasInternetAccess()) {
+         deleteAllPageData();
+         saveOrUpdateData("MGB_ADS_SIG", signature);
+      }
+   } catch {}
 }
 
 // AD|on|apps|page|image|link|width|height|position
@@ -1810,10 +1910,11 @@ def deleteAllImages() {
    });
 }
 
-def resetMyFavoriteLoadingIndicator()
+def resetLoadingIndicator()
 {
   saveOrUpdateData("MyFavoriteLoadingIndicatorSetForFirstTime","");
-  setMyFavoriteLoadingIndicator();
+  saveOrUpdateData("LoadingIndicatorApplied", "");
+  setLoadingIndicator();
 }
 
 def doSystemReset() {
@@ -1822,10 +1923,10 @@ try {
       deleteAllResultsData();
       deleteAllImages();
       downloadMenu(getGithubMenuURL());
-      resetMyFavoriteLoadingIndicator();  
+      resetLoadingIndicator();  
    } catch {}
    saveOrUpdateData("MyFavoriteLoadingIndicatorSetForFirstTime", "");
-   saveOrUpdateData("HolidayLoadingIndicatorSetForFirstTime", "");
+   saveOrUpdateData("LoadingIndicatorApplied", "");
    hideLoadingIndicator();
    quit();
 }
@@ -1851,14 +1952,6 @@ def onSystemResetDialogClosed(int requestCode, string pressedButton, string answ
 }
 
 /*---------------------------------*/
-def setHolidayLoadingIndicator() {
-   var key = "HolidayLoadingIndicatorSetForFirstTime";
-   var r = getData(key);
-   if (r.isEmpty()) {
-      saveOrUpdateData(key, "1");
-      setLoadingImage(loadingIndicatorsBaseURL + "loader6.gif");
-   }
-}
 //------------------ 
 
 global _clickCountImageDialog = 0;
@@ -3437,8 +3530,8 @@ setFailureIdentifier("E");
   	saveOrUpdateData("menu-updated","");
 }
 
-     setMyFavoriteLoadingIndicator();
-      //setHolidayLoadingIndicator();
+     setLoadingIndicator();
+      mgbRefreshAds();
 
       downloadUpdate();
 
@@ -3855,7 +3948,7 @@ def beforeDisplaySFNAPage(string title, string url, string xml) {
 
 
    if (mgbAdsOn()) {
-      output = mgbAds("SFNA", xml);
+      output = mgbAds("SFNA", mgbStripAds(xml, "REGION"));
    }
 showAppMessage(yearFromXML(xml),"SFNAPage");
 
@@ -3874,7 +3967,7 @@ def beforeDisplayRegionPage(string title, string url, string xml) {
 
 
    if (mgbAdsOn()) {
-      output = mgbAds("REGION", xml);
+      output = mgbAds("REGION", mgbStripAds(xml, "DISTRICT"));
    }
    return output;
 }
@@ -3889,7 +3982,7 @@ def beforeDisplayDistrictPage(string title, string url, string xml) {
 
 
    if (mgbAdsOn()) {
-      output = mgbAds("DISTRICT", xml);
+      output = mgbAds("DISTRICT", mgbStripAds(xml, "SCHOOL"));
    }
    return output;
 }
@@ -3911,7 +4004,7 @@ enableAccessPointsGuardForPages();
 
 
    if (mgbAdsOn()) {
-      output = mgbAds("HISTORY", xml);
+      output = mgbAds("HISTORY", mgbStripAds(xml, "SCHOOL"));
    }
    return output;
 }

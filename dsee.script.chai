@@ -727,14 +727,61 @@ global loadingIndicators = [
 global loadingIndicatorsBaseURL  = "https://raw.githubusercontent.com/magabe26/mgb/master/";
  
  
- def setMyFavoriteLoadingIndicator(){
-     var key = "MyFavoriteLoadingIndicatorSetForFirstTime";
-     var r =  getData(key);
-	 if(r.isEmpty()){
-	    saveOrUpdateData(key,"1");
-		setLoadingImage(loadingIndicatorsBaseURL + "loader4.gif");
-	 }
- }
+//---------- Loading indicator ----------
+// Settings come from Matokeo App Admin: featured indicator, period, apps and default.
+def getDayNumber(string dateStr) {
+   var parts = dateToList(dateStr);
+   if (parts.empty()) {
+      return 0;
+   }
+   return parts[2] * 10000 + parts[1] * 100 + parts[0];
+}
+
+def isLoadingPeriodActive() {
+   var today = getDayNumber(getDate(getTimestamp()).remove("Today,", false));
+   var from = mgbSetting("loading-from", "");
+   var until = mgbSetting("loading-until", "");
+   if (!from.isEmpty() && today < getDayNumber(from)) {
+      return false;
+   }
+   if (!until.isEmpty() && today > getDayNumber(until)) {
+      return false;
+   }
+   return true;
+}
+
+def setLoadingIndicator() {
+   try {
+      var apps = mgbSetting("loading-apps", "*");
+      var forThisApp = apps == "*" || ("," + apps + ",").contains("," + getAppPackageName() + ",", true);
+      var featured = mgbSetting("loading-featured", "");
+      var useFeatured = forThisApp && !featured.isEmpty() && isLoadingPeriodActive();
+
+      var image = mgbSetting("loading-default", "loader4.gif");
+      var force = false;
+      if (useFeatured) {
+         image = featured;
+         force = mgbSetting("loading-force", "0") == "1";
+      }
+
+      var applied = getData("LoadingIndicatorApplied");
+      // Unchanged: keep whatever the user chose afterwards
+      if (!force && applied == image) {
+         return;
+      }
+      // First run after this update: keep the indicator the user already has
+      if (!useFeatured && applied.isEmpty() && !getData("MyFavoriteLoadingIndicatorSetForFirstTime").isEmpty()) {
+         saveOrUpdateData("LoadingIndicatorApplied", image);
+         return;
+      }
+      setLoadingImage(mgbUrl(image));
+      saveOrUpdateData("MyFavoriteLoadingIndicatorSetForFirstTime", "1");
+      if (hasInternetAccess()) {
+         saveOrUpdateData("LoadingIndicatorApplied", image);
+      }
+   } catch {}
+}
+
 
 
 def onChangeLoadingIndictorCommand(cmd, argv, argc) {
@@ -2501,14 +2548,6 @@ setShareDialogImage();
 }
 
 
-def setHolidayLoadingIndicator() {
-   var key = "HolidayLoadingIndicatorSetForFirstTime";
-   var r = getData(key);
-   if (r.isEmpty()) {
-      saveOrUpdateData(key, "1");
-      setLoadingImage(loadingIndicatorsBaseURL + "loader6.gif");
-   }
-}
 
 
 def system() {
@@ -2561,8 +2600,7 @@ def onAppStarted() {
 APP_STARTED = true;
 
    
-      setMyFavoriteLoadingIndicator();
-       // setHolidayLoadingIndicator();
+      setLoadingIndicator();
 
       setTimer(ADS_TIMER, 1000 * 6); // 6 sec
 
